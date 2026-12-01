@@ -895,7 +895,6 @@ export default function AdminDashboard() {
   const [yoastHomeTab, setYoastHomeTab] = useState<"seo" | "readability" | "schema" | "social">("seo");
   const [yoastServicesTab, setYoastServicesTab] = useState<"seo" | "readability" | "schema" | "social">("seo");
   const [editingHomepage, setEditingHomepage] = useState(false);
-  const [editingServicesPage, setEditingServicesPage] = useState(false);
   const [editingServiceAreasPage, setEditingServiceAreasPage] = useState(false);
   const [showMollieKey, setShowMollieKey] = useState(false);
   const [showPlacesApiKey, setShowPlacesApiKey] = useState(false);
@@ -1155,7 +1154,6 @@ export default function AdminDashboard() {
         if (found) {
           setEditingPage(found);
           setEditingHomepage(false);
-          setEditingServicesPage(false);
           setPageForm({
             ...found,
             title: found.title,
@@ -1185,7 +1183,6 @@ export default function AdminDashboard() {
       } else if (routeSubtab === "new") {
         setEditingPage(null);
         setEditingHomepage(false);
-        setEditingServicesPage(false);
         setPageForm({
           title: "",
           slug: "",
@@ -1212,23 +1209,18 @@ export default function AdminDashboard() {
         });
       } else if (routeSubtab === "homepage") {
         setEditingHomepage(true);
-        setEditingServicesPage(false);
         setEditingServiceAreasPage(false);
         setEditingPage(undefined);
       } else if (routeSubtab === "services-page") {
-        setEditingServicesPage(true);
-        setEditingHomepage(false);
-        setEditingServiceAreasPage(false);
-        setEditingPage(undefined);
+        // The Services page's full editor (all sections) lives under Services → Page settings.
+        navigate("/admin/services/page-settings", { replace: true });
       } else if (routeSubtab === "service-areas-page") {
         setEditingServiceAreasPage(true);
         setEditingHomepage(false);
-        setEditingServicesPage(false);
         setEditingPage(undefined);
       } else {
         setEditingPage(undefined);
         setEditingHomepage(false);
-        setEditingServicesPage(false);
         setEditingServiceAreasPage(false);
       }
     }
@@ -2378,6 +2370,216 @@ export default function AdminDashboard() {
     { id: "settings", icon: <Settings className="w-4 h-4" />, label: "Settings" },
   ];
 
+  // Lists edited inside their homepage sections, wherever the page-by-page content editor is shown.
+  const homepageReviewsList = (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200">
+        <div>
+          <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+            Display Rating (e.g. 5.0)
+          </label>
+          <input
+            type="number"
+            step="0.1"
+            min="1"
+            max="5"
+            value={settings.google_reviews_rating || 5.0}
+            onChange={e => setSettings({ ...settings, google_reviews_rating: parseFloat(e.target.value) })}
+            className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+            Total Verified Reviews Count (e.g. 48)
+          </label>
+          <input
+            type="text"
+            value={settings.google_reviews_count !== undefined ? settings.google_reviews_count : "48"}
+            onChange={e => setSettings({ ...settings, google_reviews_count: e.target.value })}
+            placeholder="e.g. 48"
+            className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
+          />
+        </div>
+      </div>
+
+      {/* Direct Reviews Management on Homepage Editor */}
+      <div className="pt-3 border-t border-slate-200 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            Custom Customer Reviews List ({Array.isArray(settings.google_reviews_list) ? settings.google_reviews_list.length : 0})
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSyncGoogleReviews}
+              disabled={syncingReviews}
+              className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50"
+              title="1-Click Sync with Google Business Profile"
+            >
+              <svg className={`w-3.5 h-3.5 shrink-0 ${syncingReviews ? "animate-spin" : ""}`} viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+              </svg>
+              <span>{syncingReviews ? "Syncing GMB..." : "Sync GMB Reviews"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const current = Array.isArray(settings.google_reviews_list) ? [...settings.google_reviews_list] : [];
+                current.unshift({
+                  author_name: "",
+                  rating: 5,
+                  relative_time_description: "recent",
+                  text: "",
+                  profile_photo_url: ""
+                });
+                setSettings({ ...settings, google_reviews_list: current });
+              }}
+              className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1 rounded text-xs font-semibold flex items-center gap-1 transition"
+            >
+              <Plus className="w-3 h-3" />
+              Add Review
+            </button>
+          </div>
+        </div>
+        <p className="text-[11px] text-[#646970]">
+          Manage customer reviews that appear in the homepage reviews section. You can add new reviews, edit text/ratings, or remove any review.
+        </p>
+
+        <ReviewsListEditor
+          reviews={Array.isArray(settings.google_reviews_list) ? settings.google_reviews_list : []}
+          onChange={list => setSettings((prev: any) => ({ ...prev, google_reviews_list: list }))}
+        />
+      </div>
+    </div>
+  );
+
+  const homepageFaqList = (
+    <div>
+      <div className="pt-2">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+            Questions &amp; Answers ({Array.isArray(settings.homepage_faqs) ? settings.homepage_faqs.length : 0})
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const current = Array.isArray(settings.homepage_faqs) ? [...settings.homepage_faqs] : [];
+              current.push({ question: "", answer: "" });
+              setSettings({ ...settings, homepage_faqs: current });
+            }}
+            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold flex items-center gap-1 transition"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Question &amp; Answer
+          </button>
+        </div>
+
+        {(!settings.homepage_faqs || settings.homepage_faqs.length === 0) ? (
+          <div className="p-6 text-center border border-dashed border-[#c3c4c7] rounded bg-slate-50 text-slate-500 text-xs">
+            No questions added yet. Click "+ Add Question &amp; Answer" to create your first homepage FAQ.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {settings.homepage_faqs.map((faq: any, idx: number) => (
+              <div key={idx} className="border border-[#c3c4c7] rounded bg-[#fcfcfc] p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-700">FAQ #{idx + 1}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => {
+                        const updated = [...settings.homepage_faqs];
+                        const temp = updated[idx - 1];
+                        updated[idx - 1] = updated[idx];
+                        updated[idx] = temp;
+                        setSettings({ ...settings, homepage_faqs: updated });
+                      }}
+                      className="p-1 text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Move Up"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === settings.homepage_faqs.length - 1}
+                      onClick={() => {
+                        const updated = [...settings.homepage_faqs];
+                        const temp = updated[idx + 1];
+                        updated[idx + 1] = updated[idx];
+                        updated[idx] = temp;
+                        setSettings({ ...settings, homepage_faqs: updated });
+                      }}
+                      className="p-1 text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Move Down"
+                    >
+                      <ArrowDown className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = settings.homepage_faqs.filter((_: any, i: number) => i !== idx);
+                        setSettings({ ...settings, homepage_faqs: updated });
+                      }}
+                      className="p-1 text-red-500 hover:text-red-700"
+                      title="Delete Question"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <input
+                    type="text"
+                    value={faq.question || ""}
+                    onChange={e => {
+                      const updated = [...settings.homepage_faqs];
+                      updated[idx] = { ...updated[idx], question: e.target.value };
+                      setSettings({ ...settings, homepage_faqs: updated });
+                    }}
+                    placeholder="Question (e.g. How far in advance do I need to book?)"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] font-semibold focus:outline-none focus:border-[#2271b1]"
+                  />
+                </div>
+                <div>
+                  <textarea
+                    rows={2}
+                    value={faq.answer || ""}
+                    onChange={e => {
+                      const updated = [...settings.homepage_faqs];
+                      updated[idx] = { ...updated[idx], answer: e.target.value };
+                      setSettings({ ...settings, homepage_faqs: updated });
+                    }}
+                    placeholder="Detailed Answer..."
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  // Shared by the Site Content tab and the page editors that embed it (Homepage, Services, Service Areas).
+  const contentEditorProps = {
+    settings,
+    setSettings: (updater: (prev: any) => any) => setSettings((prev: any) => updater(prev)),
+    onSave: () => saveHomepageSettings(),
+    saving: isSaving,
+    pickImage: (key: string) => {
+      setEditorTarget(`settings-${key}`);
+      setEditorMediaModalOpen(true);
+    },
+    onNavigate: (path: string) => navigate(path),
+    extras: { home_reviews: homepageReviewsList, home_faq: homepageFaqList },
+  };
+
   return (
     <div className="min-h-screen bg-[#f0f0f1] font-sans flex flex-col text-[#1d2327] text-sm">
       {/* WP Admin Bar */}
@@ -3461,843 +3663,8 @@ export default function AdminDashboard() {
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-5">
                       {/* Left Main Content (3 cols) */}
                       <div className="lg:col-span-3 space-y-6">
-                        {/* Section 1: Hero Section */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <h3 className="text-sm font-bold text-slate-800 border-b border-[#f0f0f1] pb-2 uppercase tracking-wider">1. Hero Section Content</h3>
-                          
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Hero Badge Text</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_badge || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_badge: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. TRAVELLUXX PRIVATE HIRE"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Hero Title (Use | to split for colored text)</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_title || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_title: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Nationwide Airport | Transfers & Private Hire"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Hero Subtitle / Description</label>
-                            <textarea
-                              rows={3}
-                              value={settings.homepage_hero_subtitle || ""}
-                              onChange={e => setSettings({ ...settings, homepage_hero_subtitle: e.target.value })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              placeholder="e.g. Experience premium private hire..."
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">CTA Button 1 Text</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_btn_text || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_btn_text: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Calculate & Get Quote"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">CTA Button 1 Target / Link</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_btn_link || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_btn_link: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. calculator-section"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">CTA Button 2 Text / Phone</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_phone_text || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_phone_text: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. +44 121 714 0876"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">CTA Button 2 Target / Link</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_hero_phone_link || ""}
-                                onChange={e => setSettings({ ...settings, homepage_hero_phone_link: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. tel:441217140876"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <span className="block text-xs font-semibold text-[#1d2327] mb-2 uppercase tracking-wide">Hero Background Image</span>
-                            {settings.hero_image ? (
-                              <div className="space-y-2 max-w-md">
-                                <div className="relative group aspect-video rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
-                                  <img src={settings.hero_image} alt="preview" className="max-w-full max-h-full object-cover" />
-                                  <button type="button" onClick={() => setSettings({ ...settings, hero_image: "" })}
-                                    className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition hover:bg-red-700">
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                </div>
-                                <div>
-                                  <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
-                                  <input
-                                    type="text"
-                                    value={settings.hero_image_alt || ""}
-                                    onChange={e => setSettings({ ...settings, hero_image_alt: e.target.value })}
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
-                                    placeholder="e.g. Travelluxx Executive Chauffeur Service Solihull & London"
-                                  />
-                                </div>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditorTarget("settings-hero");
-                                  setEditorMediaModalOpen(true);
-                                }}
-                                className="bg-[#f6f7f7] hover:bg-[#f0f0f1] border border-[#c3c4c7] text-[#2271b1] hover:text-[#0a4b78] px-4 py-2.5 rounded font-semibold transition text-xs"
-                              >
-                                Select background image from Media
-                              </button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Section 2: Indicators */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <h3 className="text-sm font-bold text-slate-800 border-b border-[#f0f0f1] pb-2 uppercase tracking-wider">2. Value Indicator Tags</h3>
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Indicator 1</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_indicator1 || ""}
-                                onChange={e => setSettings({ ...settings, homepage_indicator1: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Licensed Professional Operators"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Indicator 2</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_indicator2 || ""}
-                                onChange={e => setSettings({ ...settings, homepage_indicator2: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Guaranteed Nationwide Coverage"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Indicator 3 (Renax Theme Only)</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_indicator3 || ""}
-                                onChange={e => setSettings({ ...settings, homepage_indicator3: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Zero Surge Pricing"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Section 3: Fleet Intro */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <h3 className="text-sm font-bold text-slate-800 border-b border-[#f0f0f1] pb-2 uppercase tracking-wider">3. Fleet Section Intro</h3>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Fleet Subtitle</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_fleet_subtitle || ""}
-                                onChange={e => setSettings({ ...settings, homepage_fleet_subtitle: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Our Premium Fleet"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Fleet Main Title</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_fleet_title || ""}
-                                onChange={e => setSettings({ ...settings, homepage_fleet_title: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                placeholder="e.g. Travel in Premium Comfort"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Fleet Description</label>
-                            <textarea
-                              rows={3}
-                              value={settings.homepage_fleet_description || ""}
-                              onChange={e => setSettings({ ...settings, homepage_fleet_description: e.target.value })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              placeholder="e.g. Our curated fleet features..."
-                            />
-                          </div>
-
-                          {/* Economy Class Tab */}
-                          <div className="border-t border-[#f0f0f1] pt-4 mt-2">
-                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Economy Class Tab Settings</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Class Name</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_economy_name || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_economy_name: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Tagline / Key Feature</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_economy_tagline || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_economy_tagline: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Description</label>
-                              <textarea
-                                rows={2}
-                                value={settings.fleet_economy_description || ""}
-                                onChange={e => setSettings({ ...settings, fleet_economy_description: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Amenities (Comma separated)</label>
-                              <input
-                                type="text"
-                                value={settings.fleet_economy_features || ""}
-                                onChange={e => setSettings({ ...settings, fleet_economy_features: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Complimentary 4G Wi-Fi, USB Charging, etc."
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <span className="block text-xs font-semibold text-[#1d2327] mb-1.5">Vehicle Image</span>
-                              {settings.fleet_economy_image ? (
-                                <div className="space-y-2">
-                                  <div className="relative group w-36 h-24 rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
-                                    <img src={settings.fleet_economy_image} alt="Economy" className="max-w-full max-h-full object-contain" />
-                                    <button type="button" onClick={() => setSettings({ ...settings, fleet_economy_image: "" })}
-                                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 hover:bg-red-700">
-                                      <X className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                  <div>
-                                    <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
-                                    <input
-                                      type="text"
-                                      value={settings.fleet_economy_alt || ""}
-                                      onChange={e => setSettings({ ...settings, fleet_economy_alt: e.target.value })}
-                                      className="w-full max-w-sm border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
-                                      placeholder="e.g. Business Economy Class - Executive Chauffeur Car"
-                                    />
-                                  </div>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditorTarget("settings-fleet_economy_image");
-                                    setEditorMediaModalOpen(true);
-                                  }}
-                                  className="bg-[#f6f7f7] border border-[#c3c4c7] text-[#2271b1] px-3 py-1 rounded text-xs"
-                                >
-                                  Select Image
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Luxury Class Tab */}
-                          <div className="border-t border-[#f0f0f1] pt-4 mt-4">
-                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Luxury Class Tab Settings</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Class Name</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_luxury_name || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_luxury_name: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Tagline / Key Feature</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_luxury_tagline || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_luxury_tagline: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Description</label>
-                              <textarea
-                                rows={2}
-                                value={settings.fleet_luxury_description || ""}
-                                onChange={e => setSettings({ ...settings, fleet_luxury_description: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Amenities (Comma separated)</label>
-                              <input
-                                type="text"
-                                value={settings.fleet_luxury_features || ""}
-                                onChange={e => setSettings({ ...settings, fleet_luxury_features: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Premium Leather Reclining Seats, Ambient Lighting, etc."
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <span className="block text-xs font-semibold text-[#1d2327] mb-1.5">Vehicle Image</span>
-                              {settings.fleet_luxury_image ? (
-                                <div className="space-y-2">
-                                  <div className="relative group w-36 h-24 rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
-                                    <img src={settings.fleet_luxury_image} alt="Luxury" className="max-w-full max-h-full object-contain" />
-                                    <button type="button" onClick={() => setSettings({ ...settings, fleet_luxury_image: "" })}
-                                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 hover:bg-red-700">
-                                      <X className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                  <div>
-                                    <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
-                                    <input
-                                      type="text"
-                                      value={settings.fleet_luxury_alt || ""}
-                                      onChange={e => setSettings({ ...settings, fleet_luxury_alt: e.target.value })}
-                                      className="w-full max-w-sm border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
-                                      placeholder="e.g. Mercedes-Benz S-Class First Class Luxury Chauffeur"
-                                    />
-                                  </div>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditorTarget("settings-fleet_luxury_image");
-                                    setEditorMediaModalOpen(true);
-                                  }}
-                                  className="bg-[#f6f7f7] border border-[#c3c4c7] text-[#2271b1] px-3 py-1 rounded text-xs"
-                                >
-                                  Select Image
-                                </button>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Family Class Tab */}
-                          <div className="border-t border-[#f0f0f1] pt-4 mt-4">
-                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Family / MPV Class Tab Settings</h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Class Name</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_family_name || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_family_name: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Tagline / Key Feature</label>
-                                <input
-                                  type="text"
-                                  value={settings.fleet_family_tagline || ""}
-                                  onChange={e => setSettings({ ...settings, fleet_family_tagline: e.target.value })}
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                />
-                              </div>
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Description</label>
-                              <textarea
-                                rows={2}
-                                value={settings.fleet_family_description || ""}
-                                onChange={e => setSettings({ ...settings, fleet_family_description: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5">Amenities (Comma separated)</label>
-                              <input
-                                type="text"
-                                value={settings.fleet_family_features || ""}
-                                onChange={e => setSettings({ ...settings, fleet_family_features: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Conference Seating, Massive Boot, etc."
-                              />
-                            </div>
-                            <div className="mt-3">
-                              <span className="block text-xs font-semibold text-[#1d2327] mb-1.5">Vehicle Image</span>
-                              {settings.fleet_family_image ? (
-                                <div className="space-y-2">
-                                  <div className="relative group w-36 h-24 rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
-                                    <img src={settings.fleet_family_image} alt="Family" className="max-w-full max-h-full object-contain" />
-                                    <button type="button" onClick={() => setSettings({ ...settings, fleet_family_image: "" })}
-                                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 hover:bg-red-700">
-                                      <X className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                  <div>
-                                    <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
-                                    <input
-                                      type="text"
-                                      value={settings.fleet_family_alt || ""}
-                                      onChange={e => setSettings({ ...settings, fleet_family_alt: e.target.value })}
-                                      className="w-full max-w-sm border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
-                                      placeholder="e.g. Mercedes-Benz V-Class MPV Luxury Chauffeur"
-                                    />
-                                  </div>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditorTarget("settings-fleet_family_image");
-                                    setEditorMediaModalOpen(true);
-                                  }}
-                                  className="bg-[#f6f7f7] border border-[#c3c4c7] text-[#2271b1] px-3 py-1 rounded text-xs"
-                                >
-                                  Select Image
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Section 4: Airports & Services Management */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <h3 className="text-sm font-bold text-slate-800 border-b border-[#f0f0f1] pb-2 uppercase tracking-wider">4. Airports & Services Content</h3>
-                          
-                          <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Airports Grid Section Title</label>
-                            <input
-                              type="text"
-                              value={settings.homepage_airports_title || ""}
-                              onChange={e => setSettings({ ...settings, homepage_airports_title: e.target.value })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              placeholder="Airport Transfers from Birmingham and Across the UK"
-                            />
-                          </div>
-
-                          {/* 6 Airports Management */}
-                          <div className="border-t border-[#f0f0f1] pt-4 mt-3">
-                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Airports (6 items)</h4>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                              {[1, 2, 3, 4, 5, 6].map(num => (
-                                <div key={num} className="border border-[#c3c4c7] p-3 rounded bg-slate-50 space-y-2">
-                                  <span className="block font-bold text-[10px] text-[#646970] uppercase">Airport {num}</span>
-                                  <div>
-                                    <label className="block text-[10px] text-[#1d2327] mb-0.5">Name</label>
-                                    <input
-                                      type="text"
-                                      value={settings[`airport_name_${num}`] || ""}
-                                      onChange={e => setSettings({ ...settings, [`airport_name_${num}`]: e.target.value })}
-                                      className="w-full border border-[#8c8f94] bg-white rounded px-2 py-1 text-xs"
-                                    />
-                                  </div>
-                                  <div>
-                                    <label className="block text-[10px] text-[#1d2327] mb-0.5">Code</label>
-                                    <input
-                                      type="text"
-                                      value={settings[`airport_code_${num}`] || ""}
-                                      onChange={e => setSettings({ ...settings, [`airport_code_${num}`]: e.target.value })}
-                                      className="w-full border border-[#8c8f94] bg-white rounded px-2 py-1 text-xs"
-                                    />
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* 5 Services Management */}
-                          <div className="border-t border-[#f0f0f1] pt-4 mt-4">
-                            <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-3">Service Cards (5 items)</h4>
-                            <div className="space-y-4">
-                              {[1, 2, 3, 4, 5].map(num => (
-                                <div key={num} className="border border-[#c3c4c7] p-4 rounded bg-slate-50 space-y-3">
-                                  <span className="block font-bold text-[10px] text-[#646970] uppercase">Service Card {num}</span>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                      <label className="block text-xs font-semibold text-[#1d2327] mb-1">Title</label>
-                                      <input
-                                        type="text"
-                                        value={settings[`service_title_${num}`] || ""}
-                                        onChange={e => setSettings({ ...settings, [`service_title_${num}`]: e.target.value })}
-                                        className="w-full border border-[#8c8f94] bg-white rounded px-2 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                      />
-                                    </div>
-                                    <div>
-                                      <label className="block text-xs font-semibold text-[#1d2327] mb-1">Description</label>
-                                      <textarea
-                                        rows={3}
-                                        value={settings[`service_desc_${num}`] || ""}
-                                        onChange={e => setSettings({ ...settings, [`service_desc_${num}`]: e.target.value })}
-                                        className="w-full border border-[#8c8f94] bg-white rounded px-2 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                      />
-                                    </div>
-                                  </div>
-
-                                  <div>
-                                    <span className="block text-xs font-semibold text-[#1d2327] mb-1">Card Image</span>
-                                    {settings[`service_image_${num}`] ? (
-                                      <div className="relative group w-36 h-20 rounded border border-[#c3c4c7] overflow-hidden bg-slate-100 flex items-center justify-center">
-                                        <img src={settings[`service_image_${num}`]} alt={`Service ${num}`} className="max-w-full max-h-full object-cover" />
-                                        <button type="button" onClick={() => setSettings({ ...settings, [`service_image_${num}`]: "" })}
-                                          className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-0.5 hover:bg-red-700">
-                                          <X className="w-3 h-3" />
-                                        </button>
-                                      </div>
-                                    ) : (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setEditorTarget(`settings-service_image_${num}`);
-                                          setEditorMediaModalOpen(true);
-                                        }}
-                                        className="bg-[#f6f7f7] border border-[#c3c4c7] text-[#2271b1] px-3 py-1 rounded text-xs"
-                                      >
-                                        Select Image
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Section 4.4: Homepage Reviews / Testimonials Section Headings */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4 shadow-sm">
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#f0f0f1] pb-3">
-                            <div className="flex items-center gap-2">
-                              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                                Client Reviews &amp; Testimonials Section Headings
-                              </h3>
-                            </div>
-                            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer shrink-0">
-                              <input
-                                type="checkbox"
-                                checked={settings.homepage_reviews_enabled !== false}
-                                onChange={e => setSettings({ ...settings, homepage_reviews_enabled: e.target.checked })}
-                                className="rounded text-[#2271b1] focus:ring-[#2271b1]"
-                              />
-                              <span className={settings.homepage_reviews_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
-                                {settings.homepage_reviews_enabled !== false ? "Section Visible" : "Section Hidden"}
-                              </span>
-                            </label>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Badge</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_reviews_badge || ""}
-                                onChange={e => setSettings({ ...settings, homepage_reviews_badge: e.target.value })}
-                                placeholder="VERIFIED CLIENT TESTIMONIALS"
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Main Heading</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_reviews_title || ""}
-                                onChange={e => setSettings({ ...settings, homepage_reviews_title: e.target.value })}
-                                placeholder="Trusted by Discerning Travelers"
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Subtitle / Description</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_reviews_subtitle || ""}
-                                onChange={e => setSettings({ ...settings, homepage_reviews_subtitle: e.target.value })}
-                                placeholder="Real experiences from clients who rely on TravelLuxx..."
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">
-                                Display Rating (e.g. 5.0)
-                              </label>
-                              <input
-                                type="number"
-                                step="0.1"
-                                min="1"
-                                max="5"
-                                value={settings.google_reviews_rating || 5.0}
-                                onChange={e => setSettings({ ...settings, google_reviews_rating: parseFloat(e.target.value) })}
-                                className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">
-                                Total Verified Reviews Count (e.g. 48)
-                              </label>
-                              <input
-                                type="text"
-                                value={settings.google_reviews_count !== undefined ? settings.google_reviews_count : "48"}
-                                onChange={e => setSettings({ ...settings, google_reviews_count: e.target.value })}
-                                placeholder="e.g. 48"
-                                className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
-                              />
-                            </div>
-                          </div>
-
-                          {/* Direct Reviews Management on Homepage Editor */}
-                          <div className="pt-3 border-t border-slate-200 space-y-3">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                Custom Customer Reviews List ({Array.isArray(settings.google_reviews_list) ? settings.google_reviews_list.length : 0})
-                              </span>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={handleSyncGoogleReviews}
-                                  disabled={syncingReviews}
-                                  className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50"
-                                  title="1-Click Sync with Google Business Profile"
-                                >
-                                  <svg className={`w-3.5 h-3.5 shrink-0 ${syncingReviews ? "animate-spin" : ""}`} viewBox="0 0 24 24">
-                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                                  </svg>
-                                  <span>{syncingReviews ? "Syncing GMB..." : "Sync GMB Reviews"}</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const current = Array.isArray(settings.google_reviews_list) ? [...settings.google_reviews_list] : [];
-                                    current.unshift({
-                                      author_name: "",
-                                      rating: 5,
-                                      relative_time_description: "recent",
-                                      text: "",
-                                      profile_photo_url: ""
-                                    });
-                                    setSettings({ ...settings, google_reviews_list: current });
-                                  }}
-                                  className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1 rounded text-xs font-semibold flex items-center gap-1 transition"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                  Add Review
-                                </button>
-                              </div>
-                            </div>
-                            <p className="text-[11px] text-[#646970]">
-                              Manage customer reviews that appear in the homepage reviews section. You can add new reviews, edit text/ratings, or remove any review.
-                            </p>
-
-                            <ReviewsListEditor
-                              reviews={Array.isArray(settings.google_reviews_list) ? settings.google_reviews_list : []}
-                              onChange={list => setSettings((prev: any) => ({ ...prev, google_reviews_list: list }))}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Section 4.5: Homepage FAQs Management */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4 shadow-sm">
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#f0f0f1] pb-3">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <HelpCircle className="w-4 h-4 text-[#2271b1]" />
-                                <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                                  Homepage FAQ Section
-                                </h3>
-                              </div>
-                              <p className="text-xs text-[#646970] mt-0.5">
-                                Manage frequently asked questions displayed on the homepage with an interactive accordion layout.
-                              </p>
-                            </div>
-                            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer shrink-0">
-                              <input
-                                type="checkbox"
-                                checked={settings.homepage_faqs_enabled !== false}
-                                onChange={e => setSettings({ ...settings, homepage_faqs_enabled: e.target.checked })}
-                                className="rounded text-[#2271b1] focus:ring-[#2271b1]"
-                              />
-                              <span className={settings.homepage_faqs_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
-                                {settings.homepage_faqs_enabled !== false ? "Section Visible" : "Section Hidden"}
-                              </span>
-                            </label>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Badge</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_faq_badge || ""}
-                                onChange={e => setSettings({ ...settings, homepage_faq_badge: e.target.value })}
-                                placeholder="FREQUENTLY ASKED QUESTIONS"
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Title</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_faq_title || ""}
-                                onChange={e => setSettings({ ...settings, homepage_faq_title: e.target.value })}
-                                placeholder="Got Questions? We Have Answers"
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Subtitle</label>
-                              <input
-                                type="text"
-                                value={settings.homepage_faq_subtitle || ""}
-                                onChange={e => setSettings({ ...settings, homepage_faq_subtitle: e.target.value })}
-                                placeholder="Everything you need to know about our chauffeur services..."
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="pt-2">
-                            <div className="flex items-center justify-between mb-3">
-                              <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
-                                Questions &amp; Answers ({Array.isArray(settings.homepage_faqs) ? settings.homepage_faqs.length : 0})
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const current = Array.isArray(settings.homepage_faqs) ? [...settings.homepage_faqs] : [];
-                                  current.push({ question: "", answer: "" });
-                                  setSettings({ ...settings, homepage_faqs: current });
-                                }}
-                                className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold flex items-center gap-1 transition"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                                Add Question &amp; Answer
-                              </button>
-                            </div>
-
-                            {(!settings.homepage_faqs || settings.homepage_faqs.length === 0) ? (
-                              <div className="p-6 text-center border border-dashed border-[#c3c4c7] rounded bg-slate-50 text-slate-500 text-xs">
-                                No questions added yet. Click "+ Add Question &amp; Answer" to create your first homepage FAQ.
-                              </div>
-                            ) : (
-                              <div className="space-y-3">
-                                {settings.homepage_faqs.map((faq: any, idx: number) => (
-                                  <div key={idx} className="border border-[#c3c4c7] rounded bg-[#fcfcfc] p-3 space-y-2">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-bold text-slate-700">FAQ #{idx + 1}</span>
-                                      <div className="flex items-center gap-1">
-                                        <button
-                                          type="button"
-                                          disabled={idx === 0}
-                                          onClick={() => {
-                                            const updated = [...settings.homepage_faqs];
-                                            const temp = updated[idx - 1];
-                                            updated[idx - 1] = updated[idx];
-                                            updated[idx] = temp;
-                                            setSettings({ ...settings, homepage_faqs: updated });
-                                          }}
-                                          className="p-1 text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
-                                          title="Move Up"
-                                        >
-                                          <ArrowUp className="w-3.5 h-3.5" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          disabled={idx === settings.homepage_faqs.length - 1}
-                                          onClick={() => {
-                                            const updated = [...settings.homepage_faqs];
-                                            const temp = updated[idx + 1];
-                                            updated[idx + 1] = updated[idx];
-                                            updated[idx] = temp;
-                                            setSettings({ ...settings, homepage_faqs: updated });
-                                          }}
-                                          className="p-1 text-slate-500 hover:text-slate-800 disabled:opacity-30 disabled:cursor-not-allowed"
-                                          title="Move Down"
-                                        >
-                                          <ArrowDown className="w-3.5 h-3.5" />
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            const updated = settings.homepage_faqs.filter((_: any, i: number) => i !== idx);
-                                            setSettings({ ...settings, homepage_faqs: updated });
-                                          }}
-                                          className="p-1 text-red-500 hover:text-red-700"
-                                          title="Delete Question"
-                                        >
-                                          <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <input
-                                        type="text"
-                                        value={faq.question || ""}
-                                        onChange={e => {
-                                          const updated = [...settings.homepage_faqs];
-                                          updated[idx] = { ...updated[idx], question: e.target.value };
-                                          setSettings({ ...settings, homepage_faqs: updated });
-                                        }}
-                                        placeholder="Question (e.g. How far in advance do I need to book?)"
-                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] font-semibold focus:outline-none focus:border-[#2271b1]"
-                                      />
-                                    </div>
-                                    <div>
-                                      <textarea
-                                        rows={2}
-                                        value={faq.answer || ""}
-                                        onChange={e => {
-                                          const updated = [...settings.homepage_faqs];
-                                          updated[idx] = { ...updated[idx], answer: e.target.value };
-                                          setSettings({ ...settings, homepage_faqs: updated });
-                                        }}
-                                        placeholder="Detailed Answer..."
-                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
-                                      />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
+                        {/* Every homepage section, numbered in the order the homepage shows them. */}
+                        <SiteContentEditor {...contentEditorProps} embedded pageIds={["homepage"]} currentPath="/admin/pages/homepage" />
 
                         {/* Section 5: Homepage SEO Settings */}
                         <YoastSeoBox
@@ -4376,276 +3743,13 @@ export default function AdminDashboard() {
               ) : editingServiceAreasPage ? (
                 <div className="bg-transparent space-y-4">
                   <ServiceAreasManager initialViewMode="page-settings" onBack={() => navigate("/admin/pages")} />
-                </div>
-              ) : editingServicesPage ? (
-                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm overflow-hidden shadow-sm">
-                  {/* WordPress Style Editor Top Bar */}
-                  <div className="bg-white border-b border-[#c3c4c7] px-4 py-2.5 flex items-center justify-between text-xs text-[#2c3338] select-none">
-                    <div className="flex items-center gap-3">
-                      <span className="font-semibold text-slate-800 text-[13px]">Services Main Page Layout (/services)</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <a
-                        href="/services"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="border border-[#c3c4c7] hover:bg-slate-50 bg-white text-[#2271b1] px-3 py-1.5 rounded-sm font-semibold transition flex items-center gap-1"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        View Live
-                      </a>
-                      <button
-                        type="button"
-                        onClick={saveServicesPageSettings}
-                        disabled={isSaving}
-                        className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-1.5 rounded-sm font-semibold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
-                      >
-                        {isSaving && (
-                          <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                          </svg>
-                        )}
-                        Save Services Page Settings
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navigate("/admin/pages")}
-                        className="border border-[#c3c4c7] hover:bg-slate-50 bg-white px-3 py-1.5 rounded-sm font-semibold transition"
-                      >
-                        Back to Pages
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="p-6 bg-[#f0f0f1]">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                      <div className="lg:col-span-3 space-y-6">
-                        {/* 1. Hero Section */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
-                            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                              <Sparkles className="w-4 h-4 text-emerald-600" />
-                              1. Hero Section Content
-                            </h3>
-                            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={servicesPageSettings.hero_enabled !== false}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_enabled: e.target.checked })}
-                                className="rounded text-emerald-600 focus:ring-emerald-500"
-                              />
-                              <span className={servicesPageSettings.hero_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
-                                {servicesPageSettings.hero_enabled !== false ? "Section Visible" : "Section Hidden"}
-                              </span>
-                            </label>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Badge Tag</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.hero_tag || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_tag: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="OUR SERVICES"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Headline</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.hero_title || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_title: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Premium, Reliable & Comfortable Travel Services"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Subtitle / Description</label>
-                            <textarea
-                              rows={2}
-                              value={servicesPageSettings.hero_description || ""}
-                              onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_description: e.target.value })}
-                              className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                              placeholder="From airport transfers to long-distance journeys..."
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Button Text</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.hero_button_text || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_button_text: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Book Your Journey"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Button Target URL</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.hero_button_url || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_button_url: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="/#calculator"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <span className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Hero Background Image</span>
-                            {servicesPageSettings.hero_image ? (
-                              <div className="relative group aspect-[3/1] max-w-lg rounded border border-[#c3c4c7] overflow-hidden bg-slate-900 flex items-center justify-center">
-                                <img src={servicesPageSettings.hero_image} alt="Hero preview" className="w-full h-full object-cover" />
-                                <button
-                                  type="button"
-                                  onClick={() => setServicesPageSettings({ ...servicesPageSettings, hero_image: "" })}
-                                  className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition shadow"
-                                  title="Remove image"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditorTarget("services-page-hero");
-                                  setEditorMediaModalOpen(true);
-                                }}
-                                className="border border-dashed border-[#8c8f94] hover:bg-slate-50 text-[#2271b1] px-4 py-3 rounded text-xs font-semibold transition"
-                              >
-                                + Select Hero Background Image from Media
-                              </button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* 2. Catalog Section */}
-                        <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 space-y-4">
-                          <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
-                            <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                              <Car className="w-4 h-4 text-emerald-600" />
-                              2. Our Services Catalog Grid
-                            </h3>
-                            <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={servicesPageSettings.catalog_enabled !== false}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_enabled: e.target.checked })}
-                                className="rounded text-emerald-600 focus:ring-emerald-500"
-                              />
-                              <span className={servicesPageSettings.catalog_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
-                                {servicesPageSettings.catalog_enabled !== false ? "Section Visible" : "Section Hidden"}
-                              </span>
-                            </label>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Tag</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.catalog_tag || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_tag: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="OUR SERVICES"
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Title</label>
-                              <input
-                                type="text"
-                                value={servicesPageSettings.catalog_title || ""}
-                                onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_title: e.target.value })}
-                                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                                placeholder="Travel Solutions for Every Journey"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Description</label>
-                            <textarea
-                              rows={2}
-                              value={servicesPageSettings.catalog_description || ""}
-                              onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_description: e.target.value })}
-                              className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                              placeholder="Whether it's a quick airport transfer or a long-distance trip..."
-                            />
-                          </div>
-                        </div>
-
-                        {/* 3. Yoast SEO Box for Services Main Page */}
-                        <YoastSeoBox
-                          tab={yoastServicesTab}
-                          setTab={setYoastServicesTab}
-                          focusKeyphrase={servicesPageSettings.focus_keyphrase || ""}
-                          setFocusKeyphrase={v => setServicesPageSettings({ ...servicesPageSettings, focus_keyphrase: v })}
-                          title={servicesPageSettings.hero_title || "Our Services"}
-                          slug="services"
-                          metaTitle={servicesPageSettings.meta_title || ""}
-                          metaDescription={servicesPageSettings.meta_description || ""}
-                          contentType="page"
-                          image={servicesPageSettings.hero_image || ""}
-                          excerpt={servicesPageSettings.hero_description || ""}
-                          onMetaTitleChange={v => setServicesPageSettings({ ...servicesPageSettings, meta_title: v })}
-                          onSlugChange={() => {}}
-                          onMetaDescriptionChange={v => setServicesPageSettings({ ...servicesPageSettings, meta_description: v })}
-                          ogTitle={servicesPageSettings.og_title || ""}
-                          onOgTitleChange={v => setServicesPageSettings({ ...servicesPageSettings, og_title: v })}
-                          ogDescription={servicesPageSettings.og_description || ""}
-                          onOgDescriptionChange={v => setServicesPageSettings({ ...servicesPageSettings, og_description: v })}
-                          xTitle={servicesPageSettings.x_title || ""}
-                          onXTitleChange={v => setServicesPageSettings({ ...servicesPageSettings, x_title: v })}
-                          xDescription={servicesPageSettings.x_description || ""}
-                          onXDescriptionChange={v => setServicesPageSettings({ ...servicesPageSettings, x_description: v })}
-                          customSchema={servicesPageSettings.custom_schema || ""}
-                          onCustomSchemaChange={v => setServicesPageSettings({ ...servicesPageSettings, custom_schema: v })}
-                          socialImage={servicesPageSettings.social_image || ""}
-                          onSocialImageChange={v => setServicesPageSettings({ ...servicesPageSettings, social_image: v })}
-                          xImage={servicesPageSettings.x_image || ""}
-                          onXImageChange={v => setServicesPageSettings({ ...servicesPageSettings, x_image: v })}
-                        />
-                      </div>
-
-                      {/* Right Sidebar */}
-                      <div className="lg:col-span-1 bg-white border border-[#c3c4c7] rounded-sm shadow-sm flex flex-col justify-between overflow-hidden">
-                        <div className="p-4 space-y-3">
-                          <h4 className="font-semibold text-xs text-[#1d2327] border-b border-[#f0f0f1] pb-2">Page Overview</h4>
-                          <div className="text-xs space-y-1.5 text-slate-600">
-                            <div><strong>Page:</strong> /services</div>
-                            <div><strong>Type:</strong> Catalog Landing</div>
-                            <div><strong>Status:</strong> Published</div>
-                          </div>
-                        </div>
-                        <div className="p-4 border-t border-[#f0f0f1] bg-[#f6f7f7] space-y-2">
-                          <button
-                            type="button"
-                            onClick={saveServicesPageSettings}
-                            disabled={isSaving}
-                            className="w-full text-center bg-[#2271b1] hover:bg-[#135e96] text-white py-2 rounded font-semibold transition flex items-center justify-center gap-1.5"
-                          >
-                            <Save className="w-3.5 h-3.5" />
-                            {isSaving ? "Saving..." : "Save Settings"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => navigate("/admin/pages")}
-                            className="w-full text-center border border-[#c3c4c7] hover:bg-white bg-transparent text-[#50575e] py-2 rounded font-semibold transition"
-                          >
-                            Back to Pages
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  {/* The top banner is edited above; every other section of the page follows in page order. */}
+                  <SiteContentEditor
+                    {...contentEditorProps}
+                    embedded
+                    pageIds={["service-areas"]}
+                    currentPath="/admin/pages/service-areas-page"
+                  />
                 </div>
               ) : editingPage !== undefined ? (
                 <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm overflow-hidden shadow-sm">
@@ -5591,12 +4695,261 @@ export default function AdminDashboard() {
                     </div>
                   </div>
 
-                  {/* Section 3: Why Choose Section & Feature Cards */}
+                  {/* Section 2 (continued): the cards' button texts, and the services shown in the list */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">2b. Service cards – button texts &amp; the services list</h3>
+                    <SiteContentEditor
+                      {...contentEditorProps}
+                      embedded
+                      numbered={false}
+                      saveLabel="Save card texts"
+                      pageIds={["services"]}
+                      currentPath="/admin/services/page-settings"
+                    />
+                  </div>
+
+                  {/* Section 3: How It Works Section & Process Steps */}
+                  <div className="space-y-4 border-b border-[#f0f0f1] pb-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <ListOrdered className="w-4 h-4 text-emerald-600" />
+                        3. How It Works Section & Process Steps
+                      </h3>
+                      <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={servicesPageSettings.how_it_works_enabled !== false}
+                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_enabled: e.target.checked })}
+                          className="rounded text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span className={servicesPageSettings.how_it_works_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
+                          {servicesPageSettings.how_it_works_enabled !== false ? "Section Visible" : "Section Hidden"}
+                        </span>
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Tag</label>
+                        <input
+                          type="text"
+                          value={servicesPageSettings.how_it_works_tag || ""}
+                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_tag: e.target.value })}
+                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          placeholder="HOW IT WORKS"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Title</label>
+                        <input
+                          type="text"
+                          value={servicesPageSettings.how_it_works_title || ""}
+                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_title: e.target.value })}
+                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          placeholder="Simple Steps to Your Destination"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Description</label>
+                      <textarea
+                        rows={2}
+                        value={servicesPageSettings.how_it_works_description || ""}
+                        onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_description: e.target.value })}
+                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        placeholder="Booking your journey with TravelLuxx is quick and easy. Follow these simple steps..."
+                      />
+                    </div>
+
+                    {/* Process Steps Manager */}
+                    <div className="space-y-3 pt-2">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                          Process Steps ({Array.isArray(servicesPageSettings.how_it_works_steps) ? servicesPageSettings.how_it_works_steps.length : 0})
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const current = Array.isArray(servicesPageSettings.how_it_works_steps) ? [...servicesPageSettings.how_it_works_steps] : [];
+                              const nextNum = (current.length + 1).toString().padStart(2, "0");
+                              current.push({
+                                number: nextNum,
+                                icon: "CheckCircle2",
+                                title: "New Step Title",
+                                description: "Describe what happens in this step."
+                              });
+                              setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: current });
+                            }}
+                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            Add Step Card
+                          </button>
+                        </div>
+                      </div>
+
+                      {(!servicesPageSettings.how_it_works_steps || servicesPageSettings.how_it_works_steps.length === 0) ? (
+                        <div className="border border-dashed border-[#8c8f94] rounded p-6 text-center bg-slate-50">
+                          <p className="text-xs text-slate-500 mb-2">No steps configured yet.</p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setServicesPageSettings({
+                                ...servicesPageSettings,
+                                how_it_works_steps: [
+                                  { number: "01", icon: "CalendarDays", title: "Book Your Journey", description: "Enter your pickup, destination and journey details." },
+                                  { number: "02", icon: "CheckCircle2", title: "Get Your Confirmation", description: "Receive your booking confirmation with all journey details." },
+                                  { number: "03", icon: "UserCheck", title: "Meet Your Chauffeur", description: "Your professional driver arrives at the agreed pickup location." },
+                                  { number: "04", icon: "Car", title: "Enjoy Your Journey", description: "Sit back, relax and travel comfortably to your destination." }
+                                ]
+                              });
+                            }}
+                            className="text-xs text-[#2271b1] font-semibold hover:underline"
+                          >
+                            + Load Default 4 Steps
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-3">
+                          {servicesPageSettings.how_it_works_steps.map((step: any, idx: number) => {
+                            const StepIcon = getServiceIcon(step.icon);
+                            return (
+                              <div key={idx} className="border border-[#c3c4c7] rounded bg-[#fbfbfc] p-4 relative space-y-3 shadow-sm">
+                                <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
+                                  <div className="flex items-center gap-2">
+                                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
+                                      {step.number || `0${idx + 1}`}
+                                    </span>
+                                    <span className="font-bold text-xs text-slate-700 uppercase tracking-wider">
+                                      Step #{idx + 1}: {step.title || "Untitled"}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    {idx > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const list = [...servicesPageSettings.how_it_works_steps];
+                                          const temp = list[idx - 1];
+                                          list[idx - 1] = list[idx];
+                                          list[idx] = temp;
+                                          setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                        }}
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        title="Move Up"
+                                      >
+                                        ↑
+                                      </button>
+                                    )}
+                                    {idx < servicesPageSettings.how_it_works_steps.length - 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const list = [...servicesPageSettings.how_it_works_steps];
+                                          const temp = list[idx + 1];
+                                          list[idx + 1] = list[idx];
+                                          list[idx] = temp;
+                                          setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                        }}
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        title="Move Down"
+                                      >
+                                        ↓
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const list = servicesPageSettings.how_it_works_steps.filter((_: any, i: number) => i !== idx);
+                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                      }}
+                                      className="text-red-500 hover:text-red-700 p-1 transition ml-1"
+                                      title="Delete Step"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                  <div>
+                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Number</label>
+                                    <input
+                                      type="text"
+                                      value={step.number || ""}
+                                      onChange={e => {
+                                        const list = [...servicesPageSettings.how_it_works_steps];
+                                        list[idx].number = e.target.value;
+                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                      }}
+                                      placeholder="01"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
+                                    <select
+                                      value={step.icon || "CalendarDays"}
+                                      onChange={e => {
+                                        const list = [...servicesPageSettings.how_it_works_steps];
+                                        list[idx].icon = e.target.value;
+                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                      }}
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                    >
+                                      {AVAILABLE_SERVICE_ICONS.map(ic => (
+                                        <option key={ic} value={ic}>{ic}</option>
+                                      ))}
+                                    </select>
+                                  </div>
+
+                                  <div className="sm:col-span-2">
+                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Title</label>
+                                    <input
+                                      type="text"
+                                      value={step.title || ""}
+                                      onChange={e => {
+                                        const list = [...servicesPageSettings.how_it_works_steps];
+                                        list[idx].title = e.target.value;
+                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                      }}
+                                      placeholder="e.g. Book Your Journey"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Description</label>
+                                  <textarea
+                                    rows={2}
+                                    value={step.description || ""}
+                                    onChange={e => {
+                                      const list = [...servicesPageSettings.how_it_works_steps];
+                                      list[idx].description = e.target.value;
+                                      setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
+                                    }}
+                                    placeholder="Describe this step..."
+                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Section 4: Why Choose Section & Feature Cards */}
                   <div className="space-y-4 border-b border-[#f0f0f1] pb-6">
                     <div className="flex items-center justify-between">
                       <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                        3. Why Choose TravelLuxx Section & Feature Cards
+                        4. Why Choose TravelLuxx Section & Feature Cards
                       </h3>
                       <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
                         <input
@@ -5829,242 +5182,6 @@ export default function AdminDashboard() {
                                       setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                     }}
                                     placeholder="Brief description of this benefit..."
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
-                                  />
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Section 4: How It Works Section & Process Steps */}
-                  <div className="space-y-4 border-b border-[#f0f0f1] pb-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <ListOrdered className="w-4 h-4 text-emerald-600" />
-                        4. How It Works Section & Process Steps
-                      </h3>
-                      <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={servicesPageSettings.how_it_works_enabled !== false}
-                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_enabled: e.target.checked })}
-                          className="rounded text-emerald-600 focus:ring-emerald-500"
-                        />
-                        <span className={servicesPageSettings.how_it_works_enabled !== false ? "text-emerald-700 font-bold" : "text-slate-400"}>
-                          {servicesPageSettings.how_it_works_enabled !== false ? "Section Visible" : "Section Hidden"}
-                        </span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Tag</label>
-                        <input
-                          type="text"
-                          value={servicesPageSettings.how_it_works_tag || ""}
-                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                          placeholder="HOW IT WORKS"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Title</label>
-                        <input
-                          type="text"
-                          value={servicesPageSettings.how_it_works_title || ""}
-                          onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                          placeholder="Simple Steps to Your Destination"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Description</label>
-                      <textarea
-                        rows={2}
-                        value={servicesPageSettings.how_it_works_description || ""}
-                        onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
-                        placeholder="Booking your journey with TravelLuxx is quick and easy. Follow these simple steps..."
-                      />
-                    </div>
-
-                    {/* Process Steps Manager */}
-                    <div className="space-y-3 pt-2">
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
-                          Process Steps ({Array.isArray(servicesPageSettings.how_it_works_steps) ? servicesPageSettings.how_it_works_steps.length : 0})
-                        </label>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const current = Array.isArray(servicesPageSettings.how_it_works_steps) ? [...servicesPageSettings.how_it_works_steps] : [];
-                              const nextNum = (current.length + 1).toString().padStart(2, "0");
-                              current.push({
-                                number: nextNum,
-                                icon: "CheckCircle2",
-                                title: "New Step Title",
-                                description: "Describe what happens in this step."
-                              });
-                              setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: current });
-                            }}
-                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            Add Step Card
-                          </button>
-                        </div>
-                      </div>
-
-                      {(!servicesPageSettings.how_it_works_steps || servicesPageSettings.how_it_works_steps.length === 0) ? (
-                        <div className="border border-dashed border-[#8c8f94] rounded p-6 text-center bg-slate-50">
-                          <p className="text-xs text-slate-500 mb-2">No steps configured yet.</p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setServicesPageSettings({
-                                ...servicesPageSettings,
-                                how_it_works_steps: [
-                                  { number: "01", icon: "CalendarDays", title: "Book Your Journey", description: "Enter your pickup, destination and journey details." },
-                                  { number: "02", icon: "CheckCircle2", title: "Get Your Confirmation", description: "Receive your booking confirmation with all journey details." },
-                                  { number: "03", icon: "UserCheck", title: "Meet Your Chauffeur", description: "Your professional driver arrives at the agreed pickup location." },
-                                  { number: "04", icon: "Car", title: "Enjoy Your Journey", description: "Sit back, relax and travel comfortably to your destination." }
-                                ]
-                              });
-                            }}
-                            className="text-xs text-[#2271b1] font-semibold hover:underline"
-                          >
-                            + Load Default 4 Steps
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {servicesPageSettings.how_it_works_steps.map((step: any, idx: number) => {
-                            const StepIcon = getServiceIcon(step.icon);
-                            return (
-                              <div key={idx} className="border border-[#c3c4c7] rounded bg-[#fbfbfc] p-4 relative space-y-3 shadow-sm">
-                                <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
-                                  <div className="flex items-center gap-2">
-                                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
-                                      {step.number || `0${idx + 1}`}
-                                    </span>
-                                    <span className="font-bold text-xs text-slate-700 uppercase tracking-wider">
-                                      Step #{idx + 1}: {step.title || "Untitled"}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1.5">
-                                    {idx > 0 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const list = [...servicesPageSettings.how_it_works_steps];
-                                          const temp = list[idx - 1];
-                                          list[idx - 1] = list[idx];
-                                          list[idx] = temp;
-                                          setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                        }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
-                                        title="Move Up"
-                                      >
-                                        ↑
-                                      </button>
-                                    )}
-                                    {idx < servicesPageSettings.how_it_works_steps.length - 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          const list = [...servicesPageSettings.how_it_works_steps];
-                                          const temp = list[idx + 1];
-                                          list[idx + 1] = list[idx];
-                                          list[idx] = temp;
-                                          setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                        }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
-                                        title="Move Down"
-                                      >
-                                        ↓
-                                      </button>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const list = servicesPageSettings.how_it_works_steps.filter((_: any, i: number) => i !== idx);
-                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                      }}
-                                      className="text-red-500 hover:text-red-700 p-1 transition ml-1"
-                                      title="Delete Step"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                                  <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Number</label>
-                                    <input
-                                      type="text"
-                                      value={step.number || ""}
-                                      onChange={e => {
-                                        const list = [...servicesPageSettings.how_it_works_steps];
-                                        list[idx].number = e.target.value;
-                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                      }}
-                                      placeholder="01"
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
-                                    />
-                                  </div>
-
-                                  <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
-                                    <select
-                                      value={step.icon || "CalendarDays"}
-                                      onChange={e => {
-                                        const list = [...servicesPageSettings.how_it_works_steps];
-                                        list[idx].icon = e.target.value;
-                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                      }}
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
-                                    >
-                                      {AVAILABLE_SERVICE_ICONS.map(ic => (
-                                        <option key={ic} value={ic}>{ic}</option>
-                                      ))}
-                                    </select>
-                                  </div>
-
-                                  <div className="sm:col-span-2">
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Title</label>
-                                    <input
-                                      type="text"
-                                      value={step.title || ""}
-                                      onChange={e => {
-                                        const list = [...servicesPageSettings.how_it_works_steps];
-                                        list[idx].title = e.target.value;
-                                        setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                      }}
-                                      placeholder="e.g. Book Your Journey"
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
-                                    />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Description</label>
-                                  <textarea
-                                    rows={2}
-                                    value={step.description || ""}
-                                    onChange={e => {
-                                      const list = [...servicesPageSettings.how_it_works_steps];
-                                      list[idx].description = e.target.value;
-                                      setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
-                                    }}
-                                    placeholder="Describe this step..."
                                     className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
                                   />
                                 </div>
@@ -8098,18 +7215,7 @@ export default function AdminDashboard() {
           )}
 
           {/* ─── MENUS ──────────────────────────────────────────── */}
-          {activeTab === "content" && (
-            <SiteContentEditor
-              settings={settings}
-              setSettings={(updater) => setSettings((prev: any) => updater(prev))}
-              onSave={() => saveHomepageSettings()}
-              saving={isSaving}
-              pickImage={(key) => {
-                setEditorTarget(`settings-${key}`);
-                setEditorMediaModalOpen(true);
-              }}
-            />
-          )}
+          {activeTab === "content" && <SiteContentEditor {...contentEditorProps} currentPath="/admin/content" />}
 
           {activeTab === "menus" && (
             <div className="space-y-4 max-w-2xl">

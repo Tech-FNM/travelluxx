@@ -30,8 +30,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     try {
       await res.revalidate(path);
       done.push(path);
-    } catch {
-      failed.push(path);
+    } catch (err: any) {
+      failed.push(`${path} (${err?.message || "unknown error"})`);
     }
   }
   return res.json({ ok: true, done, failed });

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { useContent } from "../content/useContent";
+import { DEFAULT_HOMEPAGE_FAQS } from "../lib/seoSchemas";
 
 export interface FaqItem {
   question: string;
@@ -14,29 +15,7 @@ interface HomepageFaqProps {
   badge?: string;
   isRenax?: boolean;
 }
-
-const defaultHomepageFaqs: FaqItem[] = [
-  {
-    question: "How do I book an executive transfer with TravelLuxx?",
-    answer: "You can book easily online using our instant Fare Calculator above, select your desired vehicle class (Economy, Luxury, or Family MPV), specify your pickup time and date, and complete your reservation with instant confirmation."
-  },
-  {
-    question: "Do you provide flight monitoring for airport pickups?",
-    answer: "Yes, our team actively monitors all inbound commercial flights in real-time. Whether your flight is delayed or lands early, your chauffeur will adjust their schedule accordingly and meet you inside the terminal with a name board."
-  },
-  {
-    question: "What vehicle classes are available?",
-    answer: "We offer Mercedes-Benz E-Class & S-Class executive sedans for up to 4 passengers, and Mercedes V-Class / luxury multi-passenger vehicles (MPVs) for families and business groups carrying up to 7-8 passengers and substantial luggage."
-  },
-  {
-    question: "Can I apply a promo code or discount voucher?",
-    answer: "Yes! At Step 3 (Secure Checkout) in our Booking Calculator, you can enter your promo code in the discount field and click 'Apply' to instantly receive your calculated savings before confirming your reservation."
-  },
-  {
-    question: "What payment methods do you accept?",
-    answer: "We accept all major credit and debit cards, Apple Pay, Google Pay, and Klarna through our secure Mollie payments integration, as well as pre-authorized Cash on Departure / Pay Later options."
-  }
-];
+
 
 export default function HomepageFaq({
   faqs,
@@ -46,7 +25,7 @@ export default function HomepageFaq({
   isRenax = false
 }: HomepageFaqProps) {
   const c = useContent();
-  const displayFaqs = (Array.isArray(faqs) && faqs.length > 0) ? faqs.filter(f => f.question && f.answer) : defaultHomepageFaqs;
+  const displayFaqs = (Array.isArray(faqs) && faqs.length > 0) ? faqs.filter(f => f.question && f.answer) : DEFAULT_HOMEPAGE_FAQS;
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   // "Section Visible" switch in the dashboard (Homepage tab > Homepage FAQ Section, and Site Content)

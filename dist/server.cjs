@@ -1096,6 +1096,7 @@ async function publicPaths() {
   return Array.from(paths);
 }
 async function publishSite() {
+  if (process.env.NODE_ENV !== "production") return;
   if (publishRunning) {
     publishAgain = true;
     return;

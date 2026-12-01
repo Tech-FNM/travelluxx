@@ -34,3 +34,24 @@ export interface ContentSection {
   description?: string;
   fields: ContentField[];
 }
+
+/** A section of a page whose content has its own manager in the dashboard (Services, Service Areas, Posts…). */
+export interface ContentLink {
+  id: string;
+  title: string;
+  description?: string;
+  /** Dashboard path, e.g. "/admin/pages/services-page". */
+  href: string;
+  linkLabel: string;
+}
+
+export type PageItem = { kind: "section"; section: ContentSection } | { kind: "link"; link: ContentLink };
+
+/** One public page, listing every section on it in the order the page shows them. */
+export interface ContentPage {
+  id: string;
+  name: string;
+  /** Public URL to preview the page. */
+  preview?: string;
+  items: PageItem[];
+}

@@ -62,8 +62,8 @@ export default function Home({ initialSettings, initialPage }: { initialSettings
 
   // Prefill class handler
   const handleSelectClassPreset = (carClass: "Economy" | "Luxury" | "Family") => {
-    setCalculatorPickup("Shirley, Solihull B90");
-    setCalculatorDropoff("London Heathrow Airport (LHR)");
+    setCalculatorPickup(c.t("home_fleet_book_pickup"));
+    setCalculatorDropoff(c.t("home_fleet_book_dropoff"));
     handleScrollTo("calculator-section");
   };
 

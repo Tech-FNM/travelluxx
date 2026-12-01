@@ -1690,6 +1690,9 @@ Thank you for choosing ${ws.business_name}!`;
               }
 
               async function publishSite() {
+                // `next dev` renders every request fresh, and cannot revalidate a dynamic route by its
+                // concrete path (PageNotFoundError), so the refresh is only needed and only works in production.
+                if (process.env.NODE_ENV !== "production") return;
                 if (publishRunning) { publishAgain = true; return; }
                 publishRunning = true;
                 try {

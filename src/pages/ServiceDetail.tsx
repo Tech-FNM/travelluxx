@@ -16,39 +16,8 @@ import {
 } from "lucide-react";
 import { normalizeRichHtml } from "../utils/richText";
 import { useContent } from "../content/useContent";
-
-const DEFAULT_SERVICE_FAQS = [
-  {
-    question: "How far in advance should I book my chauffeur service?",
-    answer:
-      "We recommend booking at least 24 hours in advance to guarantee your preferred luxury vehicle and schedule. However, we also accommodate last-minute bookings subject to vehicle availability.",
-  },
-  {
-    question: "What happens if my flight is delayed?",
-    answer:
-      "We actively track all flights in real-time. Your chauffeur will automatically adjust your pickup time according to your actual flight arrival, and our airport service includes complimentary 60 minutes waiting time from touchdown.",
-  },
-  {
-    question: "Are your prices fixed and all-inclusive?",
-    answer:
-      "Yes. All our rates are 100% fixed and transparent with zero hidden fees. Fuel, taxes, standard wait time, and flight tracking are all included in your quote.",
-  },
-  {
-    question: "What is your cancellation and amendment policy?",
-    answer:
-      "You can modify or cancel your booking free of charge up to 12 hours prior to your scheduled pickup time. Cancellations made within 12 hours may be subject to a cancellation fee.",
-  },
-  {
-    question: "Can I request child seats or additional luggage capacity?",
-    answer:
-      "Absolutely. We offer infant, child, and booster safety seats upon request at no extra charge. For larger parties with excess luggage, our Mercedes V-Class luxury MPVs comfortably accommodate up to 7-8 passengers and 8 large suitcases.",
-  },
-  {
-    question: "What vehicles are in the TravelLuxx fleet?",
-    answer:
-      "Our immaculate executive fleet consists of Mercedes-Benz E-Class, Mercedes-Benz S-Class luxury saloons, and Mercedes-Benz V-Class MPVs, all equipped with climate control, bottled water, and charging ports.",
-  },
-];
+import { DEFAULT_SERVICES_FAQS } from "../lib/seoSchemas";
+
 
 interface ServiceDetailProps {
   initialService?: any;
@@ -92,7 +61,7 @@ export default function ServiceDetail({
     ? service.faqs
     : (Array.isArray(pageSettings?.faqs) && pageSettings.faqs.length > 0)
     ? pageSettings.faqs
-    : DEFAULT_SERVICE_FAQS;
+    : DEFAULT_SERVICES_FAQS;
 
   const serviceSchemas: any[] = [];
   if (service) {

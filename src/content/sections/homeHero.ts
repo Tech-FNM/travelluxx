@@ -112,6 +112,13 @@ export const sections: ContentSection[] = [
         help: "Also used as the second trust indicator in the Renax theme.",
       },
       {
+        key: "homepage_indicator3",
+        label: "Renax theme – third trust indicator",
+        type: "text",
+        default: "Zero Surge Pricing",
+        help: "Shown only in the Renax theme's hero; the default homepage does not use it.",
+      },
+      {
         key: "home_hero_fact4",
         label: "Facts bar – 4th item",
         type: "text",

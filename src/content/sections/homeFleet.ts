@@ -48,6 +48,19 @@ export const sections: ContentSection[] = [
       },
       { key: "home_fleet_amenities_heading", label: "Amenities list heading", type: "text", default: "Included On-Board Amenities:" },
       { key: "home_fleet_book_button", label: "Book button text", type: "text", default: "Book This Class Now" },
+      {
+        key: "home_fleet_book_pickup",
+        label: "Book button – pickup filled in",
+        type: "text",
+        default: "Shirley, Solihull B90",
+        help: "The booking form opens with this pickup when a visitor clicks the book button. Leave it as a place you usually start from.",
+      },
+      {
+        key: "home_fleet_book_dropoff",
+        label: "Book button – drop-off filled in",
+        type: "text",
+        default: "London Heathrow Airport (LHR)",
+      },
     ],
   },
   {
