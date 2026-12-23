@@ -84,8 +84,16 @@ export const sections: ContentSection[] = [
   {
     id: "footer-bottom",
     page: "Header & Footer",
-    title: "Footer – copyright & credit",
+    title: "Footer – page links, copyright & credit",
     fields: [
+      { key: "footer_page_links_enabled", label: "Show the page links (bottom bar)", type: "toggle", default: "true" },
+      {
+        key: "footer_page_links",
+        label: "Page links",
+        type: "lines",
+        default: "About Us | /about-us\nPrivacy Policy | /privacy-policy\nTerms & Conditions | /terms-and-conditions",
+        help: "One link per line, written as: Label | /link. Shown in the footer's bottom bar, in this order.",
+      },
       {
         key: "footer_info",
         label: "Copyright line",

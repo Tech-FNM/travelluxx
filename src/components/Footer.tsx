@@ -97,6 +97,16 @@ export default function Footer({ onScrollTo, onAdminClick }: FooterProps) {
   }
   const driverExternal = /^https?:/i.test(driverHref);
 
+  // Bottom-bar page links: "Label | /link", one per line (Header & Footer page in the dashboard)
+  const pageLinks = c.on("footer_page_links_enabled")
+    ? c.lines("footer_page_links")
+        .map((line) => {
+          const [label, ...rest] = line.split("|");
+          return { label: label.trim(), href: rest.join("|").trim() };
+        })
+        .filter((link) => link.label && link.href)
+    : [];
+
   const columnCount = 2 + (serviceLinks.length > 0 ? 1 : 0) + (areaLinks.length > 0 ? 1 : 0);
   const columnGrid = columnCount === 4 ? "lg:grid-cols-4" : columnCount === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2";
 
@@ -235,7 +245,20 @@ export default function Footer({ onScrollTo, onAdminClick }: FooterProps) {
         )}
 
         {/* Footnote & Bottom Bar */}
-        <div className="py-8 text-xs leading-relaxed text-stone-400">
+        <div className="flex flex-col gap-4 py-8 text-xs leading-relaxed text-stone-400 md:flex-row-reverse md:items-center md:justify-between md:gap-10">
+          {pageLinks.length > 0 && (
+          <nav aria-label="Company and legal">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {pageLinks.map((link) => (
+                <li key={link.href}>
+                  <SiteLink href={link.href} className="inline-block py-2 text-stone-300 transition-colors duration-200 hover:text-white md:py-0">
+                    {link.label}
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          )}
           <p className="pr-16 sm:pr-0">
             {c.t("footer_info").replace(/\{business_name\}/g, brandName).replace(/\{year\}/g, String(new Date().getFullYear()))}
             {c.on("footer_credit_enabled") && (
