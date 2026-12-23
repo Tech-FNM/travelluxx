@@ -413,19 +413,19 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
           <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327] flex items-center gap-2">
             <MapPin className="w-6 h-6 text-[#2271b1]" />
             {viewMode === "page-settings"
-              ? "Service Areas Main Page Settings"
+              ? "Main Service Areas page"
               : viewMode === "form"
               ? editing?.id
                 ? `Edit Area: ${form.title}`
                 : "Add New Service Area"
-              : "Service Areas Management"}
+              : "Service Areas"}
           </h1>
-          <p className="text-[#646970] text-xs mt-0.5">
+          <p className="text-[#646970] text-sm mt-0.5">
             {viewMode === "page-settings"
-              ? "Manage the hero banner, titles, and SEO meta tags of the public /service-areas hub."
+              ? "Change the top banner, headings and Google listing text of your main Service Areas page (/service-areas). Press Save when done."
               : viewMode === "form"
-              ? "Configure hero image, local chauffeur content, badges, FAQs, and SEO for this area landing page."
-              : "Create and manage your local service area landing pages. Styled exactly like your Services Management system."}
+              ? "Fill in this area's page: banner photo, text, questions & answers and Google listing. Press the blue button at the top to save it."
+              : "Each town or city you cover has its own page on the website. Click an area to edit it, or press \"Add New Area\" to create one."}
           </p>
         </div>
 
@@ -446,7 +446,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                 className="border border-[#c3c4c7] hover:bg-slate-50 bg-white text-[#2c3338] px-3.5 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
               >
                 <Settings className="w-3.5 h-3.5 text-slate-600" />
-                Page Settings (/service-areas)
+                Edit main Service Areas page
               </button>
               <a
                 href="/service-areas"
@@ -455,7 +455,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                 className="border border-[#c3c4c7] hover:bg-slate-50 bg-white text-[#2271b1] px-3 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1"
               >
                 <ExternalLink className="w-3 h-3" />
-                View Hub Live
+                View Service Areas page
               </a>
             </>
           ) : viewMode === "page-settings" ? (
@@ -467,7 +467,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                 className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
-                {saving ? "Saving..." : "Save Page Settings"}
+                {saving ? "Saving..." : "Save changes"}
               </button>
               <a
                 href="/service-areas"
@@ -540,7 +540,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             <div>
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-emerald-600" />
-                Public /service-areas Hub Configuration
+                Main Service Areas page (/service-areas)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Customize the hero banner image, titles, button call-to-actions, and SEO search results preview.
@@ -563,7 +563,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                 className="bg-[#2271b1] hover:bg-[#135e96] text-white px-5 py-1.5 rounded text-xs font-bold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
-                {saving ? "Saving..." : "Save Hub Settings"}
+                {saving ? "Saving..." : "Save changes"}
               </button>
             </div>
           </div>
@@ -590,47 +590,47 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                  Hero Badge Tag
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Small label above the heading
                 </label>
                 <input
                   type="text"
                   value={pageSettings.hero_tag || ""}
                   onChange={e => setPageSettings({ ...pageSettings, hero_tag: e.target.value })}
-                  className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                   placeholder="SERVICE AREAS"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                  Hero Main Heading
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Main heading (top banner)
                 </label>
                 <input
                   type="text"
                   value={pageSettings.hero_title || ""}
                   onChange={e => setPageSettings({ ...pageSettings, hero_title: e.target.value })}
-                  className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                   placeholder="Explore TravelLuxx Service Areas Across the UK"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                Hero Subheading / Description
+              <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                Text under the heading
               </label>
               <textarea
                 rows={2}
                 value={pageSettings.hero_description || ""}
                 onChange={e => setPageSettings({ ...pageSettings, hero_description: e.target.value })}
-                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                 placeholder="Private chauffeur travel, airport transfers, and executive door-to-door transportation tailored around your location..."
               />
             </div>
 
             {/* Hero Background Image Picker with Media Library */}
             <div>
-              <span className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">
+              <span className="block text-sm font-semibold text-[#1d2327] mb-1.5">
                 Hero Background Image Management
               </span>
               {pageSettings.hero_image ? (
@@ -667,7 +667,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                       value={pageSettings.hero_image}
                       onChange={e => setPageSettings({ ...pageSettings, hero_image: e.target.value })}
                       placeholder="Or enter direct Image URL: https://..."
-                      className="flex-1 border border-[#8c8f94] rounded px-2.5 py-1.5 text-xs font-mono"
+                      className="flex-1 border border-[#8c8f94] rounded px-3 py-2 text-sm font-mono"
                     />
                     <button
                       type="button"
@@ -698,26 +698,26 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                  Hero Button Text
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Button text
                 </label>
                 <input
                   type="text"
                   value={pageSettings.hero_button_text || ""}
                   onChange={e => setPageSettings({ ...pageSettings, hero_button_text: e.target.value })}
-                  className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                   placeholder="Plan Your Journey"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                  Hero Button URL
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Button link (e.g. /#calculator-section)
                 </label>
                 <input
                   type="text"
                   value={pageSettings.hero_button_url || ""}
                   onChange={e => setPageSettings({ ...pageSettings, hero_button_url: e.target.value })}
-                  className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                   placeholder="/#calculator-section"
                 />
               </div>
@@ -729,37 +729,37 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-emerald-600" />
               <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                2. SEO & Meta Tags for /service-areas
+                2. How this page looks in Google (SEO)
               </h3>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                SEO Page Meta Title
+              <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                Title shown in Google
               </label>
               <input
                 type="text"
                 value={pageSettings.meta_title || ""}
                 onChange={e => setPageSettings({ ...pageSettings, meta_title: e.target.value })}
-                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                 placeholder="Service Areas | Executive Chauffeur & Airport Transfers | TravelLuxx"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">
-                SEO Meta Description
+              <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                Description shown in Google
               </label>
               <textarea
                 rows={2}
                 value={pageSettings.meta_description || ""}
                 onChange={e => setPageSettings({ ...pageSettings, meta_description: e.target.value })}
-                className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                 placeholder="Discover all the areas TravelLuxx covers across the West Midlands, London, and nationwide..."
               />
             </div>
 
             {/* Google Snippet Preview */}
             <div className="bg-slate-50 p-3.5 rounded border border-slate-200 space-y-1 max-w-2xl">
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">
+              <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">
                 Google Search Result Preview
               </div>
               <div className="text-xs text-[#202124] flex items-center gap-1.5 font-mono">
@@ -791,7 +791,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
               className="bg-[#2271b1] hover:bg-[#135e96] text-white px-6 py-2 rounded text-sm font-bold shadow-sm transition disabled:opacity-50 flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {saving ? "Saving Settings..." : "Save Hub Settings"}
+              {saving ? "Saving Settings..." : "Save changes"}
             </button>
           </div>
         </div>
@@ -807,8 +807,8 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             {/* Title & Slug */}
             <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">
-                  Area Name / Page Title <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1.5">
+                  Area name (e.g. Solihull) <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -840,10 +840,10 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">
-                  Permalink URL Slug <span className="text-red-500">*</span>
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1.5">
+                  Web address ending <span className="text-red-500">*</span>
                 </label>
-                <div className="flex items-center rounded-sm border border-[#8c8f94] bg-slate-50 px-3 py-1.5 text-xs">
+                <div className="flex items-center rounded-sm border border-[#8c8f94] bg-slate-50 px-3 py-2 text-sm">
                   <span className="text-slate-500 font-mono select-none">/service-areas/</span>
                   <input
                     type="text"
@@ -870,105 +870,105 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             {/* Hero Section Banner Settings for this Area */}
             <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-4">
               <div className="border-b border-[#f0f0f1] pb-2 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-emerald-600" />
                   Area Landing Hero Banner
                 </h3>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-xs text-slate-400 font-mono">
                   Displays at the top of /service-areas/{form.slug || ":slug"}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Hero Badge Tag
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Small label above the heading
                   </label>
                   <input
                     type="text"
                     value={form.heroBadge}
                     onChange={e => setForm({ ...form, heroBadge: e.target.value })}
                     placeholder="CHAUFFEUR SERVICE SOLIHULL"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Hero Main Heading
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Main heading (top banner)
                   </label>
                   <input
                     type="text"
                     value={form.heroTitle}
                     onChange={e => setForm({ ...form, heroTitle: e.target.value })}
                     placeholder="e.g. Executive Chauffeur & Airport Transfers in Solihull"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                  Hero Subtitle / Description
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Text under the heading
                 </label>
                 <textarea
                   rows={2}
                   value={form.heroDescription}
                   onChange={e => setForm({ ...form, heroDescription: e.target.value })}
                   placeholder="Arrive in unmatched comfort, punctuality, and luxury with TravelLuxx..."
-                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Primary Button Text
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Main button text
                   </label>
                   <input
                     type="text"
                     value={form.heroButtonText}
                     onChange={e => setForm({ ...form, heroButtonText: e.target.value })}
                     placeholder="Plan your journey"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Primary Button URL
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Main button link
                   </label>
                   <input
                     type="text"
                     value={form.heroButtonUrl}
                     onChange={e => setForm({ ...form, heroButtonUrl: e.target.value })}
                     placeholder="/#calculator-section"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Secondary Call Button Text
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Second button text
                   </label>
                   <input
                     type="text"
                     value={form.heroSecondaryButtonText}
                     onChange={e => setForm({ ...form, heroSecondaryButtonText: e.target.value })}
                     placeholder="Call us"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Secondary Call Button URL / Phone
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Second button link (or tel:phone number)
                   </label>
                   <input
                     type="text"
                     value={form.heroSecondaryButtonUrl}
                     onChange={e => setForm({ ...form, heroSecondaryButtonUrl: e.target.value })}
                     placeholder="tel:+441217140876"
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
                 </div>
               </div>
@@ -977,11 +977,11 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             {/* Rich Text Editor for Detailed Content */}
             <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
-                <label className="block text-xs font-semibold text-[#1d2327] uppercase tracking-wide flex items-center gap-1.5">
+                <label className="block text-sm font-semibold text-[#1d2327] flex items-center gap-1.5">
                   <FileText className="w-4 h-4 text-emerald-600" />
                   Area Detailed Content & Guide
                 </label>
-                <span className="text-[10px] text-slate-500 font-mono">
+                <span className="text-xs text-slate-500 font-mono">
                   Rich Text / HTML / Headings
                 </span>
               </div>
@@ -1004,10 +1004,10 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
             <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                    Area Frequently Asked Questions (FAQ)
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                    Questions & answers (FAQ)
                   </h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Helpful local answers regarding pickups, wait times, airport flight monitoring, and pricing.
                   </p>
                 </div>
@@ -1027,21 +1027,21 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
               </div>
 
               <div>
-                <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                  FAQ Section Heading
+                <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                  Heading above the questions
                 </label>
                 <input
                   type="text"
                   value={form.faqTitle}
                   onChange={e => setForm({ ...form, faqTitle: e.target.value })}
                   placeholder="Frequently Asked Questions"
-                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                 />
               </div>
 
               {form.faqs.length === 0 ? (
                 <div className="border border-dashed border-[#8c8f94] rounded p-6 text-center bg-slate-50">
-                  <p className="text-xs text-slate-500 mb-2">No FAQs added for this area yet.</p>
+                  <p className="text-sm text-slate-500 mb-2">No questions & answers for this area yet. Add your own below, or start with two ready-made ones.</p>
                   <button
                     type="button"
                     onClick={() =>
@@ -1072,25 +1072,26 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                       className="border border-[#c3c4c7] rounded bg-[#fbfbfc] p-3.5 relative space-y-2 shadow-xs"
                     >
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-1.5">
-                        <span className="font-bold text-[11px] text-slate-700 uppercase tracking-wider">
+                        <span className="font-bold text-xs text-slate-700 uppercase tracking-wider">
                           FAQ #{idx + 1}
                         </span>
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            if (!window.confirm("Delete this question and answer?")) return;
                             setForm(prev => ({
                               ...prev,
                               faqs: prev.faqs.filter((_, i) => i !== idx)
-                            }))
-                          }
-                          className="text-red-500 hover:text-red-700 p-1 transition"
-                          title="Delete FAQ"
+                            }));
+                          }}
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded p-1 transition"
+                          title="Delete this question"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                           Question
                         </label>
                         <input
@@ -1098,11 +1099,11 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                           value={faq.question}
                           onChange={e => updateFaq(idx, "question", e.target.value)}
                           placeholder="e.g. Do you offer meet & greet services?"
-                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                           Answer
                         </label>
                         <textarea
@@ -1110,7 +1111,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                           value={faq.answer}
                           onChange={e => updateFaq(idx, "answer", e.target.value)}
                           placeholder="Provide the detailed explanation..."
-                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                         />
                       </div>
                     </div>
@@ -1168,11 +1169,11 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                 </label>
               </div>
               <label className="flex items-center gap-2 font-medium">
-                <span className="text-[10px] font-semibold text-[#646970] uppercase">Social share type (og:type)</span>
+                <span className="text-xs font-semibold text-[#646970] uppercase">Social share type (og:type)</span>
                 <select
                   value={form.ogType || "website"}
                   onChange={e => setForm({ ...form, ogType: e.target.value })}
-                  className="border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                  className="border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                 >
                   <option value="website">website</option>
                   <option value="article">article</option>
@@ -1189,7 +1190,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
               <div className="bg-[#f6f7f7] border-b border-[#c3c4c7] px-4 py-2.5 font-semibold text-xs text-[#2c3338] flex items-center justify-between">
                 <span>Publish</span>
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                  className={`text-xs font-bold px-2 py-0.5 rounded ${
                     form.published ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
                   }`}
                 >
@@ -1265,7 +1266,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                       value={form.heroImage}
                       onChange={e => setForm({ ...form, heroImage: e.target.value })}
                       placeholder="Or enter direct image URL"
-                      className="w-full border border-[#8c8f94] rounded px-2 py-1 text-[11px] font-mono"
+                      className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm font-mono"
                     />
                   </div>
                 ) : (
@@ -1282,23 +1283,23 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                   </button>
                 )}
                 {form.heroImage.includes("photo-1549317661-bd32c8ce0db2") && (
-                  <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-sm px-2 py-1.5">
+                  <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-sm px-2 py-1.5">
                     This is the default stock photo. The live page ignores it and shows one of the site's own
                     photographs instead. Choose a real photo of this area, or remove it.
                   </p>
                 )}
                 <div>
-                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">
-                    Image Alt Text
+                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                    Image description (for Google and screen readers)
                   </label>
                   <input
                     type="text"
                     value={form.imageAlt || ""}
                     onChange={e => setForm({ ...form, imageAlt: e.target.value })}
                     placeholder={`e.g. Chauffeur-driven car in ${form.title || "this area"}`}
-                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     Used for the area photo on /service-areas and in the "Other areas" gallery. Leave empty for the default text.
                   </p>
                 </div>
@@ -1314,7 +1315,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
       {viewMode === "list" && (
         <div className="space-y-3">
           {/* Status Filters & Search Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
             <div className="space-x-2 text-[#50575e]">
               <span
                 onClick={() => setStatusFilter("all")}
@@ -1352,7 +1353,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                   placeholder="Search service areas..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="border border-[#8c8f94] bg-white rounded pl-8 pr-2.5 py-1 text-xs outline-none focus:border-[#2271b1] w-52"
+                  className="border border-[#8c8f94] bg-white rounded pl-8 pr-2.5 py-2 text-sm outline-none focus:border-[#2271b1] w-56"
                 />
               </div>
             </div>
@@ -1361,8 +1362,8 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
           {/* Table Container */}
           <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden">
             <div className="overflow-x-auto w-full">
-              <table className="w-full text-xs min-w-[750px]">
-                <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-[10px] tracking-wide border-b border-[#c3c4c7]">
+              <table className="w-full text-sm min-w-[750px]">
+                <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-xs tracking-wide border-b border-[#c3c4c7]">
                   <tr>
                     <th className="py-2.5 px-3 text-left w-16">Hero Image</th>
                     <th className="py-2.5 px-3 text-left">Area Page Title</th>
@@ -1383,7 +1384,9 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                   ) : filteredAreas.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="text-center py-10 text-slate-500">
-                        No service areas found. Click "Add New Area" to create one.
+                        {areas.length === 0
+                          ? 'You have no service area pages yet. Click the blue "Add New Area" button at the top to create your first one.'
+                          : "No areas match your search or filter. Clear the search box or click \"All\" to see every area."}
                       </td>
                     </tr>
                   ) : (
@@ -1416,7 +1419,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                               {area.title}
                             </span>
                           </div>
-                          <div className="hidden group-hover:flex items-center gap-1.5 text-[11px] text-[#555] pt-0.5">
+                          <div className="flex items-center gap-1.5 text-xs text-[#555] pt-0.5 opacity-70 group-hover:opacity-100">
                             <button
                               type="button"
                               onClick={() => openEditArea(area)}
@@ -1430,7 +1433,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                               onClick={() => toggleAreaStatus(area)}
                               className="text-slate-600 hover:underline"
                             >
-                              {area.published !== false ? "Draft" : "Publish"}
+                              {area.published !== false ? "Hide (make draft)" : "Publish"}
                             </button>
                             <span className="text-[#ddd]">|</span>
                             <button
@@ -1459,14 +1462,14 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
 
                         {/* Hero Badge */}
                         <td className="py-2 px-3 text-center">
-                          <span className="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-0.5 rounded text-[10px] font-mono">
+                          <span className="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-0.5 rounded text-xs font-mono">
                             {area.heroBadge || "CHAUFFEUR SERVICE"}
                           </span>
                         </td>
 
                         {/* FAQs Count */}
                         <td className="py-2 px-3 text-center">
-                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded text-[10px] font-semibold">
+                          <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded text-xs font-semibold">
                             {Array.isArray(area.faqs) ? area.faqs.length : 0} FAQs
                           </span>
                         </td>
@@ -1475,12 +1478,12 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                         <td className="py-2 px-3 text-center">
                           <span
                             onClick={() => toggleAreaStatus(area)}
-                            className={`cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition ${
+                            className={`cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold transition ${
                               area.published !== false
                                 ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                                 : "bg-amber-100 text-amber-800 hover:bg-amber-200"
                             }`}
-                            title="Click to toggle status"
+                            title={area.published !== false ? "Live on the website. Click to hide it (draft)." : "Hidden from the website. Click to publish it."}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
@@ -1496,7 +1499,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                           <button
                             type="button"
                             onClick={() => openEditArea(area)}
-                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded text-[11px] font-semibold transition"
+                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded text-xs font-semibold transition"
                           >
                             Edit
                           </button>
@@ -1504,14 +1507,14 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                             href={`/service-areas/${area.slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="border border-[#c3c4c7] hover:bg-white text-[#2271b1] px-2 py-1 rounded text-[11px] font-semibold transition inline-flex items-center gap-0.5"
+                            className="border border-[#c3c4c7] hover:bg-white text-[#2271b1] px-2 py-1 rounded text-xs font-semibold transition inline-flex items-center gap-0.5"
                           >
                             View
                           </a>
                           <button
                             type="button"
                             onClick={() => deleteArea(area)}
-                            className="border border-red-300 text-red-600 hover:bg-red-50 px-2 py-1 rounded text-[11px] font-semibold transition"
+                            className="border border-red-300 text-red-600 hover:bg-red-50 px-2 py-1 rounded text-xs font-semibold transition"
                           >
                             Delete
                           </button>
@@ -1598,7 +1601,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                   </div>
                 ) : (
                   <div className="text-center py-20 text-slate-400">
-                    No media items uploaded yet. Click "Upload New Image" above.
+                    No images yet. Click "Upload New Image" above to add one from your computer.
                   </div>
                 )}
               </div>
@@ -1618,7 +1621,7 @@ export default function ServiceAreasManager({ initialViewMode = "list", onBack }
                           className="w-full h-full object-cover"
                         />
                       </div>
-                      <div className="text-[11px] text-[#646970] truncate font-mono">
+                      <div className="text-xs text-[#646970] truncate font-mono">
                         {selectedMediaUrl.split("/").pop()}
                       </div>
                     </div>

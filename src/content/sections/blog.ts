@@ -51,7 +51,7 @@ export const sections: ContentSection[] = [
       },
       {
         key: "blog_seo_description",
-        label: "SEO meta description",
+        label: "Description shown in Google (SEO)",
         type: "textarea",
         default: "Insights, airport transfer tips, and executive chauffeur guides across the UK by TravelLuxx.",
       },

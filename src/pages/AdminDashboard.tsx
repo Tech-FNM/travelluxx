@@ -1859,12 +1859,15 @@ export default function AdminDashboard() {
     }
   };
   const deletePost = async (id: string) => {
-    if (!confirm("Are you sure?")) return;
+    if (!confirm("Delete this post? This cannot be undone.")) return false;
     const res = await fetch(`/api/admin/posts/${id}`, { method: "DELETE" });
     if (res.ok) {
       setPosts(prev => prev.filter(p => p.id !== id));
       showToast("Post deleted successfully!");
+      return true;
     }
+    showToast("The post could not be deleted. Please try again.", "error");
+    return false;
   };
 
   // ─── Pages ───────────────────────────────────────────────────────────────────
@@ -1903,12 +1906,15 @@ export default function AdminDashboard() {
     }
   };
   const deletePage = async (id: string) => {
-    if (!confirm("Delete page?")) return;
+    if (!confirm("Delete this page? This cannot be undone.")) return false;
     const res = await fetch(`/api/admin/pages/${id}`, { method: "DELETE" });
     if (res.ok) {
       setPages(prev => prev.filter(p => p.id !== id));
       showToast("Page deleted successfully!");
+      return true;
     }
+    showToast("The page could not be deleted. Please try again.", "error");
+    return false;
   };
 
   // ─── Services ───────────────────────────────────────────────────────────────
@@ -2251,10 +2257,11 @@ export default function AdminDashboard() {
         showToast("Settings and code snippets saved successfully!");
         setTimeout(() => setSaveStatus(""), 4000); 
       }
-      else setSaveStatus("Failed to save.");
+      else { setSaveStatus("Failed to save."); showToast("Settings could not be saved. Please try again.", "error"); }
     } catch (err) {
       console.error(err);
       setSaveStatus("Failed to save.");
+      showToast("Settings could not be saved. Check your internet connection and try again.", "error");
     } finally {
       setIsSaving(false);
     }
@@ -2272,10 +2279,12 @@ export default function AdminDashboard() {
         showToast("Homepage settings saved successfully!");
       } else {
         setSaveStatus("Failed to save homepage settings.");
+        showToast("Changes could not be saved. Please try again.", "error");
       }
     } catch (err) {
       console.error(err);
       setSaveStatus("Failed to save homepage settings.");
+      showToast("Changes could not be saved. Check your internet connection and try again.", "error");
     } finally {
       setIsSaving(false);
     }
@@ -2312,7 +2321,7 @@ export default function AdminDashboard() {
               <span className="text-white font-black text-lg">T</span>
             </div>
             <h1 className="text-white font-bold text-xl tracking-wide">Travelluxx Admin</h1>
-            <p className="text-[#a7aaad] text-xs mt-1">Management Portal</p>
+            <p className="text-[#c3c4c7] text-sm mt-1">Manage your bookings and website</p>
           </div>
 
           <form onSubmit={handleAuth} className="p-6 space-y-4">
@@ -2323,18 +2332,18 @@ export default function AdminDashboard() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Username or Email</label>
+              <label className="block text-sm font-semibold text-[#1d2327] mb-1.5">Username or email</label>
               <input type="text" value={form.username} onChange={e => setForm({ ...form, username: e.target.value })}
                 className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm text-[#1d2327] focus:outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1]" placeholder="info@travelluxx.co.uk" required />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Password</label>
+              <label className="block text-sm font-semibold text-[#1d2327] mb-1.5">Password</label>
               <div className="relative">
                 <input type={showPassword ? "text" : "password"} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })}
                   className="w-full border border-[#8c8f94] rounded px-3 py-2 pr-10 text-sm text-[#1d2327] focus:outline-none focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1]" required />
                 <button type="button" onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#50575e] hover:text-[#1d2327]">
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#50575e] hover:text-[#1d2327]" aria-label={showPassword ? "Hide password" : "Show password"} title={showPassword ? "Hide password" : "Show password"}>
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
@@ -2345,8 +2354,8 @@ export default function AdminDashboard() {
               {loginLoading ? "Please wait..." : "Log In"}
             </button>
 
-            <p className="text-center text-xs text-[#646970]">
-              Sign in with your admin credentials.
+            <p className="text-center text-sm text-[#646970]">
+              Use the admin username (or email) and password you were given.
             </p>
           </form>
         </div>
@@ -2355,20 +2364,26 @@ export default function AdminDashboard() {
   }
 
   // ─── DASHBOARD LAYOUT ─────────────────────────────────────────────────────────
-  const navItems: { id: Tab; icon: React.ReactNode; label: string }[] = [
-    { id: "dashboard", icon: <LayoutDashboard className="w-4 h-4" />, label: "Dashboard" },
-    { id: "leads", icon: <BookOpen className="w-4 h-4" />, label: "Bookings & Rides" },
-    { id: "promocodes", icon: <Tag className="w-4 h-4" />, label: "Coupons & Discounts" },
-    { id: "inquiries", icon: <MessageSquare className="w-4 h-4" />, label: "Customer Inquiries" },
-    { id: "posts", icon: <Newspaper className="w-4 h-4" />, label: "Posts (Blog)" },
-    { id: "pages", icon: <FileText className="w-4 h-4" />, label: "Pages" },
-    { id: "content", icon: <LayoutDashboard className="w-4 h-4" />, label: "Site Content" },
-    { id: "services", icon: <Car className="w-4 h-4" />, label: "Services" },
-    { id: "service-areas", icon: <MapPin className="w-4 h-4" />, label: "Service Areas" },
-    { id: "media", icon: <Image className="w-4 h-4" />, label: "Media Library" },
-    { id: "menus", icon: <Menu className="w-4 h-4" />, label: "Menus" },
-    { id: "settings", icon: <Settings className="w-4 h-4" />, label: "Settings" },
+  const navItems: { id: Tab; icon: React.ReactNode; label: string; group: string }[] = [
+    { id: "dashboard", icon: <Home className="w-4 h-4" />, label: "Home", group: "" },
+    { id: "leads", icon: <BookOpen className="w-4 h-4" />, label: "Bookings & Rides", group: "Bookings" },
+    { id: "inquiries", icon: <MessageSquare className="w-4 h-4" />, label: "Customer Inquiries", group: "Bookings" },
+    { id: "promocodes", icon: <Tag className="w-4 h-4" />, label: "Coupons & Discounts", group: "Bookings" },
+    { id: "content", icon: <LayoutDashboard className="w-4 h-4" />, label: "Site Content", group: "Website" },
+    { id: "pages", icon: <FileText className="w-4 h-4" />, label: "Pages", group: "Website" },
+    { id: "posts", icon: <Newspaper className="w-4 h-4" />, label: "Posts (Blog)", group: "Website" },
+    { id: "services", icon: <Car className="w-4 h-4" />, label: "Services", group: "Website" },
+    { id: "service-areas", icon: <MapPin className="w-4 h-4" />, label: "Service Areas", group: "Website" },
+    { id: "menus", icon: <Menu className="w-4 h-4" />, label: "Menus", group: "Website" },
+    { id: "media", icon: <Image className="w-4 h-4" />, label: "Media Library", group: "Website" },
+    { id: "settings", icon: <Settings className="w-4 h-4" />, label: "Settings", group: "Setup" },
   ];
+  const settingsTabLabels: Record<string, string> = {
+    general: "Business details",
+    connectors: "Reviews, payments & email",
+    writing: "Prices",
+    snippets: "Tracking & custom code",
+  };
 
   // Lists edited inside their homepage sections, wherever the page-by-page content editor is shown.
   const homepageReviewsList = (
@@ -2583,36 +2598,30 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-[#f0f0f1] font-sans flex flex-col text-[#1d2327] text-sm">
       {/* WP Admin Bar */}
-      <div className="bg-[#1d2327] text-[#a7aaad] text-xs flex items-center justify-between px-3 sm:px-4 py-2 sticky top-0 z-50">
+      <div className="bg-[#1d2327] text-[#c3c4c7] text-sm flex items-center justify-between px-3 sm:px-4 h-12 sticky top-0 z-50">
         <div className="flex items-center gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => setSidebarOpen(prev => !prev)}
-            className="md:hidden p-1.5 -ml-1 text-[#a7aaad] hover:text-white rounded hover:bg-[#2c3338] transition focus:outline-none"
+            className="md:hidden flex items-center gap-1.5 px-2 py-1.5 -ml-1 text-[#c3c4c7] hover:text-white rounded hover:bg-[#2c3338] transition focus:outline-none"
             aria-label="Toggle navigation menu"
           >
-            {sidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <span className="text-xs font-semibold">Menu</span>
           </button>
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => handleTabClick("dashboard")}>
-            <div className="w-5 h-5 bg-[#2271b1] rounded-full flex items-center justify-center">
-              <span className="text-white font-bold text-[10px]">T</span>
+          <button type="button" className="flex items-center gap-2 cursor-pointer" onClick={() => handleTabClick("dashboard")} title="Go to the admin home page">
+            <div className="w-7 h-7 bg-[#2271b1] rounded-full flex items-center justify-center">
+              <span className="text-white font-bold text-xs">T</span>
             </div>
-            <span className="text-white font-semibold">Travelluxx</span>
-          </div>
-          <a href="/" target="_blank" className="hidden sm:flex items-center gap-1 hover:text-white transition">
-            <ExternalLink className="w-3 h-3" /> Visit Site
-          </a>
+            <span className="text-white font-semibold">Travelluxx <span className="hidden sm:inline font-normal text-[#a7aaad]">Admin</span></span>
+          </button>
         </div>
-        <div className="flex items-center gap-2 sm:gap-4">
-          <div className="hidden sm:flex items-center gap-1.5">
-            <Users className="w-3.5 h-3.5" />
-            <span>Administrator</span>
-          </div>
-          <a href="/" target="_blank" className="sm:hidden flex items-center gap-1 hover:text-white transition p-1" title="Visit Site">
-            <ExternalLink className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#3c434a] hover:border-[#a7aaad] hover:text-white transition" title="Open your public website in a new tab">
+            <ExternalLink className="w-4 h-4" /> <span className="hidden sm:inline">View your website</span>
           </a>
-          <button onClick={handleLogout} className="flex items-center gap-1 hover:text-white transition">
-            <LogOut className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Log Out</span>
+          <button onClick={handleLogout} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#3c434a] hover:border-[#a7aaad] hover:text-white transition" title="Sign out of the admin area">
+            <LogOut className="w-4 h-4" /> <span className="hidden sm:inline">Log out</span>
           </button>
         </div>
       </div>
@@ -2628,42 +2637,51 @@ export default function AdminDashboard() {
         )}
 
         {/* Sidebar */}
-        <aside className={`bg-[#1d2327] w-56 md:w-50 shrink-0 flex flex-col fixed inset-y-0 left-0 top-[33px] md:static md:top-9 md:h-[calc(100vh-36px)] h-[calc(100vh-33px)] overflow-y-auto z-50 transition-transform duration-200 ease-in-out shadow-xl md:shadow-none ${
+        <aside className={`bg-[#1d2327] w-64 md:w-60 shrink-0 flex flex-col fixed inset-y-0 left-0 top-12 md:sticky md:top-12 md:h-[calc(100vh-48px)] h-[calc(100vh-48px)] overflow-y-auto z-50 transition-transform duration-200 ease-in-out shadow-xl md:shadow-none ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}>
-          <div className="py-4">
-            <div className="px-4 py-2 mb-1 flex items-center justify-between">
-              <p className="text-[#a7aaad] text-[10px] uppercase tracking-widest font-semibold">Navigation</p>
+          <div className="py-3">
+            <div className="px-4 py-2 flex items-center justify-between md:hidden">
+              <p className="text-[#c3c4c7] text-xs uppercase tracking-wider font-semibold">Menu</p>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="md:hidden text-[#a7aaad] hover:text-white p-1"
+                className="text-[#a7aaad] hover:text-white p-1"
                 aria-label="Close navigation"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
-            {navItems.map(item => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  handleTabClick(item.id);
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition text-[13px] font-medium ${
-                  activeTab === item.id
-                    ? "bg-[#2271b1] text-white"
-                    : "text-[#a7aaad] hover:bg-[#2c3338] hover:text-white"
-                }`}
-              >
-                {item.icon}
-                {item.label}
-                {item.id === "leads" && bookings.length > 0 && (
-                  <span className="ml-auto bg-[#2271b1] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                    {bookings.length}
-                  </span>
+            {navItems.map((item, idx) => (
+              <React.Fragment key={item.id}>
+                {item.group && item.group !== navItems[idx - 1]?.group && (
+                  <p className="px-4 pt-4 pb-1.5 text-[#8c8f94] text-xs uppercase tracking-wider font-semibold">{item.group}</p>
                 )}
-              </button>
+                <button
+                  onClick={() => {
+                    handleTabClick(item.id);
+                    setSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 text-left transition text-sm font-medium border-l-4 ${
+                    activeTab === item.id
+                      ? "bg-[#2271b1] text-white border-[#72aee6]"
+                      : "text-[#dcdcde] border-transparent hover:bg-[#2c3338] hover:text-white"
+                  }`}
+                >
+                  {item.icon}
+                  {item.label}
+                  {item.id === "leads" && stats.pending > 0 && (
+                    <span className="ml-auto bg-[#d63638] text-white text-xs font-bold px-2 py-0.5 rounded-full" title={`${stats.pending} booking(s) waiting for you to confirm`}>
+                      {stats.pending} new
+                    </span>
+                  )}
+                  {item.id === "inquiries" && inquiries.length > 0 && (
+                    <span className={`ml-auto text-xs font-bold px-2 py-0.5 rounded-full ${activeTab === item.id ? "bg-white/20 text-white" : "bg-[#3c434a] text-[#dcdcde]"}`}>
+                      {inquiries.length}
+                    </span>
+                  )}
+                </button>
+              </React.Fragment>
             ))}
           </div>
         </aside>
@@ -2673,25 +2691,36 @@ export default function AdminDashboard() {
 
           {/* Toast Notification */}
           {toastMessage && (
-            <div className={`fixed top-14 right-6 z-[9999] px-5 py-3 rounded-lg shadow-lg text-sm font-semibold flex items-center gap-2 animate-fade-in transition-all ${
+            <div role="status" aria-live="polite" className={`fixed top-16 left-3 right-3 sm:left-auto sm:right-6 sm:max-w-md z-[9999] px-5 py-3 rounded-lg shadow-lg text-sm font-semibold flex items-center gap-2 animate-fade-in transition-all ${
               toastType === "success" ? "bg-green-600 text-white" : "bg-red-600 text-white"
             }`} style={{ animation: "fadeInSlide 0.3s ease" }}>
               {toastType === "success" ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
               {toastMessage}
-              <button onClick={() => setToastMessage("")} className="ml-2 opacity-70 hover:opacity-100"><X className="w-3.5 h-3.5" /></button>
+              <button onClick={() => setToastMessage("")} className="ml-auto pl-2 opacity-70 hover:opacity-100" aria-label="Close message" title="Close"><X className="w-4 h-4" /></button>
             </div>
           )}
 
           {/* Breadcrumbs */}
-          <nav className="flex items-center gap-1.5 text-xs text-[#646970] mb-4">
-            <Home className="w-3.5 h-3.5" />
-            <a onClick={() => handleTabClick("dashboard")} className="hover:text-[#2271b1] cursor-pointer transition">Home</a>
-            <ChevronRight className="w-3 h-3 text-[#a7aaad]" />
-            <span className="text-[#1d2327] font-semibold">
-              {navItems.find(n => n.id === activeTab)?.label || "Dashboard"}
-              {activeTab === "settings" && settingsTab ? ` › ${settingsTab.charAt(0).toUpperCase() + settingsTab.slice(1)}` : ""}
-            </span>
-          </nav>
+          {activeTab !== "dashboard" && (
+            <nav className="flex flex-wrap items-center gap-1.5 text-sm text-[#646970] mb-4" aria-label="You are here">
+              <Home className="w-4 h-4" />
+              <button type="button" onClick={() => handleTabClick("dashboard")} className="hover:text-[#2271b1] cursor-pointer transition">Home</button>
+              <ChevronRight className="w-3.5 h-3.5 text-[#a7aaad]" />
+              {activeTab === "settings" && settingsTab ? (
+                <>
+                  <span>Settings</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#a7aaad]" />
+                  <span className="text-[#1d2327] font-semibold">
+                    {settingsTabLabels[settingsTab] || settingsTab.charAt(0).toUpperCase() + settingsTab.slice(1)}
+                  </span>
+                </>
+              ) : (
+                <span className="text-[#1d2327] font-semibold">
+                  {navItems.find(n => n.id === activeTab)?.label || "Home"}
+                </span>
+              )}
+            </nav>
+          )}
 
           {/* ─── DASHBOARD ──────────────────────────────────────── */}
           {activeTab === "service-areas" && <ServiceAreasManager />}
@@ -2717,13 +2746,13 @@ export default function AdminDashboard() {
                       <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
                       <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                     </svg>
-                    <span>{syncingReviews ? "Syncing GMB..." : "Sync GMB Reviews"}</span>
+                    <span>{syncingReviews ? "Updating Google reviews..." : "Update Google reviews"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={fetchAll}
-                    className="p-2 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition cursor-pointer shadow-sm"
-                    title="Refresh Dashboard Data"
+                    className="flex items-center gap-2 px-3 py-2 rounded bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm transition cursor-pointer shadow-sm"
+                    title="Reload the latest bookings, messages and numbers"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -2731,79 +2760,140 @@ export default function AdminDashboard() {
                       <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
                       <path d="M16 21h5v-5"/>
                     </svg>
+                    <span>Refresh</span>
                   </button>
                 </div>
               </div>
 
+              {stats.pending > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleTabClick("leads")}
+                  className="w-full flex items-center gap-3 text-left bg-amber-50 border border-amber-300 text-amber-900 rounded px-4 py-3 hover:bg-amber-100 transition"
+                >
+                  <Clock className="w-5 h-5 shrink-0" />
+                  <span className="text-sm">
+                    <strong>{stats.pending} booking{stats.pending === 1 ? "" : "s"} waiting for you.</strong> Open Bookings &amp; Rides to confirm or update them.
+                  </span>
+                  <ChevronRight className="w-4 h-4 ml-auto shrink-0" />
+                </button>
+              )}
+
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                 {[
-                  { label: "Today's Bookings", value: stats.today, color: "#00a32a" },
-                  { label: "Total Revenue", value: `£${stats.revenue.toFixed(2)}`, color: "#1d2327" },
-                  { label: "Pending Bookings", value: stats.pending, color: "#d97706" },
-                  { label: "Active Coupons", value: stats.activeCoupons, color: "#2271b1" },
-                  { label: "Total Bookings", value: stats.leads, color: "#7c3aed" },
+                  { label: "Bookings today", hint: "New bookings made today", value: stats.today, color: "#00a32a", tab: "leads" as Tab },
+                  { label: "Total booking value", hint: "All bookings added together", value: `£${stats.revenue.toFixed(2)}`, color: "#1d2327", tab: "leads" as Tab },
+                  { label: "Waiting to confirm", hint: "Bookings still marked Pending", value: stats.pending, color: "#d97706", tab: "leads" as Tab },
+                  { label: "Coupons in use", hint: "Discount codes customers can use now", value: stats.activeCoupons, color: "#2271b1", tab: "promocodes" as Tab },
+                  { label: "All bookings", hint: "Every booking so far", value: stats.leads, color: "#7c3aed", tab: "leads" as Tab },
                 ].map(s => (
-                  <div key={s.label} className="bg-white border border-[#c3c4c7] rounded shadow-sm p-4 sm:p-5">
-                    <div className="text-2xl sm:text-3xl font-black" style={{ color: s.color }}>{s.value}</div>
-                    <div className="text-[#646970] text-xs mt-1 font-medium">{s.label}</div>
-                  </div>
+                  <button
+                    type="button"
+                    key={s.label}
+                    onClick={() => handleTabClick(s.tab)}
+                    className="text-left bg-white border border-[#c3c4c7] rounded shadow-sm p-4 sm:p-5 hover:border-[#2271b1] transition"
+                    title={s.hint}
+                  >
+                    <div className="text-2xl sm:text-3xl font-black break-words" style={{ color: s.color }}>{s.value}</div>
+                    <div className="text-[#1d2327] text-sm mt-1 font-semibold">{s.label}</div>
+                    <div className="text-[#646970] text-xs mt-0.5">{s.hint}</div>
+                  </button>
                 ))}
+              </div>
+
+              <div>
+                <h2 className="text-lg font-bold text-[#1d2327]">What would you like to do?</h2>
+                <p className="text-[#646970] text-sm mt-0.5 mb-3">Pick a job below. You can also use the menu on the left at any time.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {[
+                    { title: "See bookings", desc: "Check, confirm or update customer rides.", icon: <BookOpen className="w-6 h-6" />, onClick: () => handleTabClick("leads") },
+                    { title: "Reply to inquiries", desc: "Read messages sent from your contact forms.", icon: <MessageSquare className="w-6 h-6" />, onClick: () => handleTabClick("inquiries") },
+                    { title: "Edit website text & images", desc: "Change the words and pictures on your site.", icon: <LayoutDashboard className="w-6 h-6" />, onClick: () => handleTabClick("content") },
+                    { title: "Write a blog post", desc: "Add a new article to your blog.", icon: <Newspaper className="w-6 h-6" />, onClick: () => { handleTabClick("posts"); openNewPost(); } },
+                    { title: "Create a coupon", desc: "Make a discount code for customers.", icon: <Tag className="w-6 h-6" />, onClick: () => handleTabClick("promocodes") },
+                    { title: "Change settings", desc: "Business details, prices and connections.", icon: <Settings className="w-6 h-6" />, onClick: () => handleTabClick("settings") },
+                  ].map(a => (
+                    <button
+                      key={a.title}
+                      type="button"
+                      onClick={a.onClick}
+                      className="flex items-start gap-3 text-left bg-white border border-[#c3c4c7] rounded shadow-sm p-4 hover:border-[#2271b1] hover:shadow transition group"
+                    >
+                      <span className="shrink-0 w-11 h-11 rounded-full bg-[#f0f6fc] text-[#2271b1] flex items-center justify-center group-hover:bg-[#2271b1] group-hover:text-white transition">
+                        {a.icon}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-[#1d2327] text-base group-hover:text-[#2271b1]">{a.title}</span>
+                        <span className="block text-[#646970] text-sm mt-0.5">{a.desc}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-white border border-[#c3c4c7] rounded shadow-sm p-5">
                   <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#f0f0f1]">
-                    <h3 className="font-semibold text-[#1d2327]">Recent Bookings &amp; Rides</h3>
-                    <button type="button" onClick={() => handleTabClick("leads")} className="text-[#2271b1] text-xs font-semibold hover:underline">View all</button>
+                    <h3 className="font-semibold text-[#1d2327]">Latest bookings</h3>
+                    <button type="button" onClick={() => handleTabClick("leads")} className="text-[#2271b1] text-sm font-semibold hover:text-[#135e96]">See all</button>
                   </div>
                   <div className="space-y-2">
                     {bookings.slice(0, 5).map(b => (
-                      <div key={b.id} className="flex items-center justify-between text-xs py-1.5 border-b border-[#f0f0f1] last:border-0">
-                        <div className="truncate pr-1">
-                          <span className="font-mono text-[#2271b1] font-bold">{b.id}</span>
-                          <span className="text-[#646970] ml-2 font-medium">{b.passengerName}</span>
-                          <span className={`ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                            b.status === "Confirmed" ? "bg-green-100 text-green-800" :
-                            b.status === "Completed" ? "bg-blue-100 text-blue-800" :
-                            b.status === "Cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
-                          }`}>{b.status || "Pending"}</span>
+                      <button type="button" key={b.id} onClick={() => handleTabClick("leads")} className="w-full flex items-center justify-between gap-2 text-left text-sm py-2 border-b border-[#f0f0f1] last:border-0 hover:bg-[#f6f7f7] transition">
+                        <div className="min-w-0">
+                          <span className="block font-semibold text-[#1d2327] truncate">{b.passengerName || "No name given"}</span>
+                          <span className="flex items-center gap-2 mt-0.5">
+                            <span className="font-mono text-xs text-[#646970]">{b.id}</span>
+                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
+                              b.status === "Confirmed" ? "bg-green-100 text-green-800" :
+                              b.status === "Completed" ? "bg-blue-100 text-blue-800" :
+                              b.status === "Cancelled" ? "bg-red-100 text-red-800" : "bg-amber-100 text-amber-800"
+                            }`}>{b.status || "Pending"}</span>
+                          </span>
                         </div>
                         <span className="font-bold text-[#1d2327] shrink-0">£{Number(b.price || 0).toFixed(2)}</span>
-                      </div>
+                      </button>
                     ))}
-                    {bookings.length === 0 && <p className="text-[#646970] text-xs">No bookings yet.</p>}
+                    {bookings.length === 0 && (
+                      <p className="text-[#646970] text-sm">No bookings yet. When a customer books a ride on your website it will show up here.</p>
+                    )}
                   </div>
                 </div>
 
                 <div className="bg-white border border-[#c3c4c7] rounded shadow-sm p-5">
-                  <h3 className="font-semibold text-[#1d2327] mb-3 pb-2 border-b border-[#f0f0f1]">Recent Inquiries</h3>
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#f0f0f1]">
+                    <h3 className="font-semibold text-[#1d2327]">Latest messages</h3>
+                    <button type="button" onClick={() => handleTabClick("inquiries")} className="text-[#2271b1] text-sm font-semibold hover:text-[#135e96]">See all</button>
+                  </div>
                   <div className="space-y-2">
                     {inquiries.slice(0, 5).map(i => (
-                      <div key={i.id} className="flex items-center justify-between text-xs py-1.5 border-b border-[#f0f0f1] last:border-0">
-                        <div className="truncate pr-2">
-                          <span className="font-semibold text-[#1d2327]">{i.name}</span>
-                          <span className="text-[#646970] text-[10px] ml-2 block truncate">{i.message}</span>
+                      <button type="button" key={i.id} onClick={() => handleTabClick("inquiries")} className="w-full flex items-start justify-between gap-2 text-left text-sm py-2 border-b border-[#f0f0f1] last:border-0 hover:bg-[#f6f7f7] transition">
+                        <div className="min-w-0">
+                          <span className="block font-semibold text-[#1d2327] truncate">{i.name}</span>
+                          <span className="text-[#646970] text-xs block truncate">{i.message}</span>
                         </div>
-                        <span className="text-[#646970] text-[10px] whitespace-nowrap">{i.createdAt ? new Date(i.createdAt).toLocaleDateString("en-GB") : ""}</span>
-                      </div>
+                        <span className="text-[#646970] text-xs whitespace-nowrap">{i.createdAt ? new Date(i.createdAt).toLocaleDateString("en-GB") : ""}</span>
+                      </button>
                     ))}
-                    {inquiries.length === 0 && <p className="text-[#646970] text-xs">No inquiries yet.</p>}
+                    {inquiries.length === 0 && (
+                      <p className="text-[#646970] text-sm">No messages yet. Questions sent through your website's contact forms will appear here.</p>
+                    )}
                   </div>
                 </div>
 
                 <div className="bg-white border border-[#c3c4c7] rounded shadow-sm p-5">
-                  <h3 className="font-semibold text-[#1d2327] mb-3 pb-2 border-b border-[#f0f0f1]">Quick Links</h3>
+                  <h3 className="font-semibold text-[#1d2327] mb-3 pb-2 border-b border-[#f0f0f1]">More shortcuts</h3>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       { label: "+ New Post", tab: "posts" as Tab },
                       { label: "+ New Page", tab: "pages" as Tab },
-                      { label: "Upload Media", tab: "media" as Tab },
-                      { label: "Manage Menus", tab: "menus" as Tab },
+                      { label: "Upload images", tab: "media" as Tab },
+                      { label: "Edit menus", tab: "menus" as Tab },
                       { label: "Inquiries", tab: "inquiries" as Tab },
                       { label: "Settings", tab: "settings" as Tab },
                     ].map(l => (
-                      <button key={l.label} onClick={() => handleTabClick(l.tab)}
-                        className="block text-left text-xs text-[#2271b1] hover:text-[#135e96] py-1 hover:underline">
+                      <button key={l.label} type="button" onClick={() => handleTabClick(l.tab)}
+                        className="block text-left text-sm text-[#2271b1] hover:text-[#135e96] hover:bg-[#f0f6fc] rounded px-2 py-2 font-medium transition">
                         {l.label}
                       </button>
                     ))}
@@ -2817,34 +2907,58 @@ export default function AdminDashboard() {
           {activeTab === "leads" && (
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327]">Leads & Bookings</h1>
-                <span className="text-[#646970] text-xs">{filteredBookings.length} of {bookings.length}</span>
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327]">Bookings & Rides</h1>
+                  <p className="text-sm text-[#646970] mt-1">Every ride customers book on your website. Open a booking to see the full details, and change its status as the job moves along.</p>
+                </div>
+                <span className="text-[#646970] text-sm whitespace-nowrap">
+                  {(searchQuery || statusFilter !== "All")
+                    ? `Showing ${filteredBookings.length} of ${bookings.length} bookings`
+                    : `${bookings.length} booking${bookings.length === 1 ? "" : "s"} in total`}
+                </span>
+              </div>
+
+              <div className="bg-[#f6f7f7] border border-[#dcdcde] rounded px-3 py-2 text-sm text-[#50575e]">
+                <span className="font-semibold text-[#1d2327]">How status works:</span>{" "}
+                <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-yellow-50 text-yellow-700 border border-yellow-300">Pending</span> new booking, not checked yet →{" "}
+                <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-green-50 text-green-700 border border-green-300">Confirmed</span> you accepted it →{" "}
+                <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-blue-50 text-blue-700 border border-blue-300">Completed</span> ride done. Use{" "}
+                <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-red-50 text-red-700 border border-red-300">Cancelled</span> if it is not going ahead. The customer is emailed each time you change it.
               </div>
 
               <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 sm:gap-3">
-                <input type="text" placeholder="Search by name, ref, location..." value={searchQuery}
+                <input type="text" placeholder="Search by name, phone, email, booking ref or address..." value={searchQuery}
                   onChange={e => {
                     setSearchQuery(e.target.value);
                     setBookingPage(1);
                   }}
-                  className="border border-[#8c8f94] rounded px-3 py-1.5 text-xs w-full sm:w-64 focus:outline-none focus:border-[#2271b1] bg-white" />
+                  className="border border-[#8c8f94] rounded px-3 py-2 text-sm w-full sm:w-80 focus:outline-none focus:border-[#2271b1] bg-white" />
                 <select
                   value={statusFilter}
                   onChange={e => {
                     setStatusFilter(e.target.value);
                     setBookingPage(1);
                   }}
-                  className="border border-[#8c8f94] rounded px-3 py-1.5 text-xs w-full sm:w-auto focus:outline-none focus:border-[#2271b1] bg-white">
-                  <option value="All">All Statuses</option>
+                  className="border border-[#8c8f94] rounded px-3 py-2 text-sm w-full sm:w-auto focus:outline-none focus:border-[#2271b1] bg-white">
+                  <option value="All">All statuses</option>
                   {["Pending", "Confirmed", "Completed", "Cancelled"].map(s => <option key={s}>{s}</option>)}
                 </select>
+                {(searchQuery || statusFilter !== "All") && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(""); setStatusFilter("All"); setBookingPage(1); }}
+                    className="border border-[#2271b1] text-[#2271b1] hover:bg-[#f0f6fc] px-3 py-2 rounded text-sm font-semibold transition text-center cursor-pointer"
+                  >
+                    Clear filters
+                  </button>
+                )}
                 {selectedBookingIds.length > 0 && (
                   <button
                     type="button"
                     onClick={deleteSelectedBookings}
-                    className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-3 py-1.5 rounded text-xs font-semibold transition text-center cursor-pointer"
+                    className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-3 py-2 rounded text-sm font-semibold transition text-center cursor-pointer sm:ml-auto"
                   >
-                    Delete Selected ({selectedBookingIds.length})
+                    Delete {selectedBookingIds.length} selected
                   </button>
                 )}
               </div>
@@ -2856,9 +2970,10 @@ export default function AdminDashboard() {
 
                 return (
                   <div className="bg-white border border-[#c3c4c7] rounded shadow-sm overflow-hidden">
+                    <p className="lg:hidden px-3 py-2 text-xs text-[#646970] bg-[#f6f7f7] border-b border-[#dcdcde]">Swipe the table sideways to see every column →</p>
                     <div className="overflow-x-auto w-full">
-                      <table className="w-full text-xs min-w-[750px]">
-                      <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-[10px] tracking-wide border-b border-[#c3c4c7]">
+                      <table className="w-full text-sm min-w-[900px]">
+                      <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-xs tracking-wide border-b border-[#c3c4c7]">
                         <tr>
                           <th className="py-3 px-4 text-left w-10">
                             <input
@@ -2876,21 +2991,36 @@ export default function AdminDashboard() {
                               className="rounded-sm border-[#c3c4c7]"
                             />
                           </th>
-                          <th className="py-3 px-4 text-left">Ref #</th>
-                          <th className="py-3 px-4 text-left">Passenger</th>
-                          <th className="py-3 px-4 text-left">Date / Time</th>
-                          <th className="py-3 px-4 text-left">Route &amp; Distance</th>
-                          <th className="py-3 px-4 text-left">Vehicle</th>
-                          <th className="py-3 px-4 text-left">Fare &amp; Coupon</th>
+                          <th className="py-3 px-4 text-left">Booking ref</th>
+                          <th className="py-3 px-4 text-left">Customer</th>
+                          <th className="py-3 px-4 text-left">Pickup date &amp; time</th>
+                          <th className="py-3 px-4 text-left">From → To</th>
+                          <th className="py-3 px-4 text-left">Car</th>
+                          <th className="py-3 px-4 text-left">Price &amp; payment</th>
                           <th className="py-3 px-4 text-left">Status</th>
                           <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#f0f0f1]">
                         {bookingsLoading ? (
-                          <tr><td colSpan={10} className="text-center py-10 text-[#646970] font-semibold">⚙ Loading Bookings...</td></tr>
+                          <tr><td colSpan={10} className="text-center py-10 text-[#646970] font-semibold">Loading bookings...</td></tr>
+                        ) : bookings.length === 0 ? (
+                          <tr><td colSpan={10} className="text-center py-12 px-4">
+                            <div className="text-base font-semibold text-[#1d2327]">No bookings yet</div>
+                            <div className="text-sm text-[#646970] mt-1">When a customer books a ride on your website it will show up here straight away.</div>
+                          </td></tr>
                         ) : filteredBookings.length === 0 ? (
-                          <tr><td colSpan={10} className="text-center py-10 text-[#646970]">No bookings found matching your search.</td></tr>
+                          <tr><td colSpan={10} className="text-center py-12 px-4">
+                            <div className="text-base font-semibold text-[#1d2327]">No bookings match your search or filter</div>
+                            <div className="text-sm text-[#646970] mt-1">Try a different word, or show all bookings again.</div>
+                            <button
+                              type="button"
+                              onClick={() => { setSearchQuery(""); setStatusFilter("All"); setBookingPage(1); }}
+                              className="mt-3 bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded text-sm font-semibold cursor-pointer"
+                            >
+                              Clear filters
+                            </button>
+                          </td></tr>
                         ) : paginatedBookings.map(b => (
                           <tr key={b.id} className={`hover:bg-[#f9f9f9] transition ${selectedBookingIds.includes(b.id) ? "bg-[#f4f8fa]" : ""}`}>
                             <td className="py-3 px-4 text-left">
@@ -2911,12 +3041,12 @@ export default function AdminDashboard() {
                             <td className="py-3 px-4">
                               <div className="font-semibold text-[#1d2327]">{b.passengerName}</div>
                               <div className="text-[#646970]">{b.passengerPhone}</div>
-                              {b.passengerEmail && <div className="text-[#646970] text-[10px]">{b.passengerEmail}</div>}
+                              {b.passengerEmail && <div className="text-[#646970] text-xs break-all">{b.passengerEmail}</div>}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap text-[#646970]">
                               {b.date}<br />{b.time}
                               {b.returnJourney && (
-                                <span className="block mt-1 text-[10px] font-semibold text-[#2271b1]">
+                                <span className="block mt-1 text-xs font-semibold text-[#2271b1]">
                                   Return: {b.returnDate} {b.returnTime}
                                 </span>
                               )}
@@ -2925,26 +3055,33 @@ export default function AdminDashboard() {
                               <div className="truncate"><span className="text-emerald-600 font-bold">↑</span> {b.pickup}</div>
                               <div className="truncate text-[#646970]"><span className="text-red-500 font-bold">↓</span> {b.dropoff}</div>
                               {b.distanceMiles ? (
-                                <span className="block text-[10px] text-slate-500 font-mono mt-0.5">
+                                <span className="block text-xs text-slate-500 font-mono mt-0.5">
                                   {Number(b.distanceMiles).toFixed(1)} mi ({(b.distanceKm || Number(b.distanceMiles) * 1.60934).toFixed(1)} km)
                                 </span>
                               ) : (b.distance ? (
-                                <span className="block text-[10px] text-slate-500 font-mono mt-0.5">{b.distance} mi</span>
+                                <span className="block text-xs text-slate-500 font-mono mt-0.5">{b.distance} mi</span>
                               ) : null)}
                             </td>
                             <td className="py-3 px-4 text-[#646970]">{b.vehicle}</td>
                             <td className="py-3 px-4">
                               <span className="font-bold text-[#1d2327]">£{Number(b.price || 0).toFixed(2)}</span>
                               {b.promoCode && (
-                                <span className="block text-[10px] text-emerald-700 font-semibold mt-0.5">
-                                  🎟️ {b.promoCode} (-£{Number(b.discountAmount || 0).toFixed(2)})
+                                <span className="block text-xs text-emerald-700 font-semibold mt-0.5">
+                                  Coupon {b.promoCode} (-£{Number(b.discountAmount || 0).toFixed(2)})
                                 </span>
                               )}
-                              <span className="block text-[9px] text-slate-400 mt-0.5">{b.paymentMethod || "Pay Later"} ({b.paymentStatus || "Unpaid"})</span>
+                              <span className="block text-xs text-[#646970] mt-0.5">
+                                {b.paymentMethod || "Pay Later"}{" "}
+                                <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-semibold ${
+                                  (b.paymentStatus || "Unpaid").toLowerCase() === "paid" ? "bg-green-50 text-green-700" : "bg-[#f0f0f1] text-[#50575e]"
+                                }`}>{b.paymentStatus || "Unpaid"}</span>
+                              </span>
                             </td>
                             <td className="py-3 px-4">
                               <select value={b.status || "Pending"} onChange={e => updateBookingStatus(b.id, e.target.value)}
-                                className={`text-[10px] font-bold px-2 py-1 rounded border focus:outline-none ${
+                                title="Change the status. The customer gets an email about it."
+                                aria-label={`Status of booking ${b.id}`}
+                                className={`text-xs font-bold px-2 py-1.5 rounded border focus:outline-none cursor-pointer ${
                                   (b.status || "") === "Confirmed" ? "border-green-300 bg-green-50 text-green-700"
                                   : (b.status || "") === "Completed" ? "border-blue-300 bg-blue-50 text-blue-700"
                                   : (b.status || "") === "Cancelled" ? "border-red-300 bg-red-50 text-red-700"
@@ -2963,9 +3100,9 @@ export default function AdminDashboard() {
                             </td>
                             <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
                               <button onClick={() => setSelectedBooking(b)}
-                                className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded text-[10px] font-semibold transition cursor-pointer">View</button>
+                                className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded text-xs font-semibold transition cursor-pointer">View details</button>
                               <button onClick={() => deleteBooking(b.id)}
-                                className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-2.5 py-1 rounded text-[10px] font-semibold transition cursor-pointer">Delete</button>
+                                className="border border-[#d63638] text-[#d63638] hover:bg-[#d63638] hover:text-white px-3 py-1.5 rounded text-xs font-semibold transition cursor-pointer">Delete</button>
                             </td>
                           </tr>
                         ))}
@@ -2975,7 +3112,7 @@ export default function AdminDashboard() {
 
                     {/* Bookings Pagination Bar */}
                     {totalBookingPages > 1 && (
-                      <div className="flex items-center justify-between p-3 border-t border-[#c3c4c7] bg-[#f6f7f7] text-xs text-[#50575e]">
+                      <div className="flex flex-col sm:flex-row gap-2 items-center justify-between p-3 border-t border-[#c3c4c7] bg-[#f6f7f7] text-sm text-[#50575e]">
                         <span>Showing {((bookingPage - 1) * bookingsPerPage) + 1} to {Math.min(bookingPage * bookingsPerPage, filteredBookings.length)} of {filteredBookings.length} bookings</span>
                         <div className="flex gap-1">
                           <button
@@ -3007,30 +3144,25 @@ export default function AdminDashboard() {
           {/* ─── POSTS ──────────────────────────────────────────── */}
           {activeTab === "posts" && (
             <div className="space-y-4">
-              <div className="flex items-baseline gap-4 mb-2">
-                <h1 className="text-2xl font-semibold text-[#23282d] font-serif">Posts</h1>
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-1">
+                <h1 className="text-2xl font-semibold text-[#23282d] font-serif">Blog posts</h1>
                 {editingPost === undefined && (
                   <button onClick={openNewPost}
-                    className="border border-[#2271b1] text-[#2271b1] hover:bg-[#f0f6fa] hover:text-[#0a4b78] px-2.5 py-1 rounded text-xs font-semibold transition bg-white shadow-sm">
-                    Add New
+                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3.5 py-2 rounded text-sm font-semibold transition shadow-sm">
+                    + Add new post
                   </button>
                 )}
               </div>
 
+              <p className="text-sm text-[#646970] mb-3">Articles shown on your website's Blog page. Click a title to edit it, or add a new post.</p>
+
               {editingPost !== undefined ? (
-                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm overflow-hidden shadow-sm">
+                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm shadow-sm">
                   {/* WordPress Style Editor Top Bar */}
-                  <div className="bg-white border-b border-[#c3c4c7] px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-xs text-[#2c3338] select-none">
+                  <div className="sticky top-0 z-20 bg-white border-b border-[#c3c4c7] shadow-sm px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-sm text-[#2c3338] select-none">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <span className="font-semibold text-slate-800 text-[13px] truncate max-w-[150px] sm:max-w-none">{postForm.title || "Draft"} - Post</span>
-                      <div className="relative hidden md:block">
-                        <input
-                          type="text"
-                          readOnly
-                          value="Ctrl+K Search or jump to"
-                          className="bg-[#f0f0f1] text-[#646970] rounded px-3 py-1.5 text-[11px] outline-none w-44 cursor-default text-left select-none"
-                        />
-                      </div>
+                      <span className="hidden md:inline text-xs text-[#646970]">Nothing is saved until you click the blue button.</span>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-3">
                       {/* External preview icon */}
@@ -3038,7 +3170,7 @@ export default function AdminDashboard() {
                         <ExternalLink className="w-4 h-4" />
                       </a>
                       <button type="button" onClick={() => savePost()} className="hidden sm:inline-block border border-[#2271b1] text-[#2271b1] hover:bg-slate-50 bg-white px-3 py-1.5 rounded-sm font-semibold transition">
-                        Copy this
+                        Quick save
                       </button>
 
                       <button
@@ -3053,7 +3185,7 @@ export default function AdminDashboard() {
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                           </svg>
                         )}
-                        Save
+                        {postForm.published ? "Save & publish" : "Save as draft"}
                       </button>
                     </div>
                   </div>
@@ -3079,13 +3211,14 @@ export default function AdminDashboard() {
 
                         <div className="bg-white border border-[#c3c4c7] rounded-sm p-4 space-y-4">
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-2 uppercase tracking-wider text-[#646970]">Excerpt Summary</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-0.5">Short summary (excerpt)</label>
+                            <p className="text-xs text-[#646970] mb-2">One or two sentences shown on the blog list under the title.</p>
                             <textarea rows={2} value={postForm.excerpt} onChange={e => setPostForm({ ...postForm, excerpt: e.target.value })}
                               className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]" />
                           </div>
 
                           <div className="space-y-1">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wider text-[#646970]">Post Body</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Post content</label>
                             <div className="border border-[#c3c4c7] rounded-sm overflow-hidden bg-white">
                               {/* Editor Top Toolbar Header */}
                               <div className="bg-[#f6f7f7] border-b border-[#c3c4c7] px-3 py-2 flex items-center justify-between">
@@ -3095,10 +3228,10 @@ export default function AdminDashboard() {
                                     setEditorTarget("post");
                                     setEditorMediaModalOpen(true);
                                   }}
-                                  className="border border-[#8c8f94] bg-white text-[#2c3338] px-2.5 py-1 rounded-sm text-xs font-semibold hover:bg-slate-50 transition shadow-sm flex items-center gap-1.5"
+                                  className="border border-[#8c8f94] bg-white text-[#2c3338] px-3 py-1.5 rounded-sm text-sm font-semibold hover:bg-slate-50 transition shadow-sm flex items-center gap-1.5" title="Insert a picture from your Media Library"
                                 >
                                   <svg className="w-3.5 h-3.5 text-[#646970]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                  Add Media
+                                  Add image
                                 </button>
 
                                 {/* Visual/Text views toggle tabs */}
@@ -3127,7 +3260,7 @@ export default function AdminDashboard() {
                                   value={postForm.content}
                                   onChange={e => setPostForm({ ...postForm, content: e.target.value })}
                                   rows={15}
-                                  className="w-full font-mono text-xs p-4 focus:outline-none bg-white text-[#2c3338] border-0 outline-none block"
+                                  className="w-full font-mono text-sm p-4 focus:outline-none bg-white text-[#2c3338] border-0 outline-none block"
                                 />
                               )}
                             </div>
@@ -3167,21 +3300,21 @@ export default function AdminDashboard() {
                         {/* FAQs Editor Block */}
                         <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm mt-6">
                           <div className="border-b border-[#f0f0f1] px-4 py-2.5 bg-[#f6f7f7] flex justify-between items-center">
-                            <h3 className="font-semibold text-xs text-[#2c3338]">Frequently Asked Questions (FAQ)</h3>
+                            <div><h3 className="font-semibold text-sm text-[#1d2327]">Questions &amp; answers (FAQ)</h3><p className="text-xs text-[#646970] mt-0.5">Optional. Common customer questions shown on the post. Google can show them in search results too.</p></div>
                             <button
                               type="button"
                               onClick={() => {
                                 const updatedFaqs = [...(postForm.faqs || []), { question: "", answer: "" }];
                                 setPostForm({ ...postForm, faqs: updatedFaqs });
                               }}
-                              className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded-sm text-[10px] font-semibold transition"
+                              className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold transition shrink-0 ml-3"
                             >
                               + Add FAQ
                             </button>
                           </div>
                           <div className="p-4 space-y-4">
                             {(!postForm.faqs || postForm.faqs.length === 0) ? (
-                              <p className="text-xs text-slate-400">No FAQs added yet. Click "+ Add FAQ" to create one.</p>
+                              <p className="text-sm text-[#646970]">No questions added yet. Click "+ Add FAQ" (top right of this box) to add one.</p>
                             ) : (
                               (postForm.faqs || []).map((faq: any, idx: number) => (
                                 <div key={idx} className="border border-slate-200 p-3 rounded bg-slate-50 relative space-y-2">
@@ -3196,7 +3329,7 @@ export default function AdminDashboard() {
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1">QUESTION</label>
+                                    <label className="block text-xs font-semibold text-[#1d2327] mb-1">Question</label>
                                     <input
                                       type="text"
                                       value={faq.question}
@@ -3206,11 +3339,11 @@ export default function AdminDashboard() {
                                         setPostForm({ ...postForm, faqs: updatedFaqs });
                                       }}
                                       placeholder="Enter FAQ Question..."
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1">ANSWER</label>
+                                    <label className="block text-xs font-semibold text-[#1d2327] mb-1">Answer</label>
                                     <textarea
                                       rows={2}
                                       value={faq.answer}
@@ -3220,7 +3353,7 @@ export default function AdminDashboard() {
                                         setPostForm({ ...postForm, faqs: updatedFaqs });
                                       }}
                                       placeholder="Enter FAQ Answer..."
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                     />
                                   </div>
                                 </div>
@@ -3235,35 +3368,37 @@ export default function AdminDashboard() {
                         <div>
                           {/* Sidebar Tabs */}
                           <div className="flex border-b border-[#c3c4c7] text-xs font-semibold text-[#646970] bg-[#f6f7f7]">
-                            <button type="button" className="flex-1 py-2 text-center bg-white text-[#2c3338] border-b-2 border-b-[#2271b1]">Post</button>
+                            <button type="button" className="flex-1 py-2 text-center bg-white text-[#2c3338] border-b-2 border-b-[#2271b1]">Post settings</button>
                           </div>
 
-                          <div className="p-4 space-y-5 text-xs text-[#2c3338]">
+                          <div className="p-4 space-y-5 text-sm text-[#2c3338]">
                             {/* Title info */}
                             <div className="flex justify-between items-center pb-2 border-b border-[#f0f0f1]">
-                              <span className="font-bold text-[#1d2327] text-[13px]">{postForm.title || "Hello world!"}</span>
+                              <span className="font-bold text-[#1d2327] text-[13px]">{postForm.title || "Untitled post"}</span>
                               <button type="button" className="text-[#646970] hover:text-[#2c3338]">•••</button>
                             </div>
 
                             {/* Featured Image Selector Placeholder */}
                             <div>
-                              <span className="block font-semibold text-[#2c3338] mb-2">Featured image</span>
+                              <span className="block font-semibold text-[#2c3338] mb-0.5">Featured image</span>
+                              <p className="text-xs text-[#646970] mb-2">The main picture shown at the top of the post and on the blog list.</p>
                               {postForm.image ? (
                                 <div className="space-y-2">
                                   <div className="relative group aspect-video rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
                                     <img src={postForm.image} alt={postForm.imageAlt || "preview"} className="max-w-full max-h-full object-cover" />
                                     <button type="button" onClick={() => setPostForm({ ...postForm, image: "" })}
-                                      className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition hover:bg-red-700">
+                                      title="Remove image" aria-label="Remove image" className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 shadow transition hover:bg-red-700">
                                       <X className="w-3 h-3" />
                                     </button>
                                   </div>
                                   <div>
-                                    <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
+                                    <label className="block text-xs font-semibold text-[#1d2327] mb-0.5">Image description (alt text)</label>
+                                    <p className="text-xs text-[#646970] mb-1">Describe the picture in a few words. Helps Google and blind visitors.</p>
                                     <input
                                       type="text"
                                       value={postForm.imageAlt || ""}
                                       onChange={e => setPostForm({ ...postForm, imageAlt: e.target.value })}
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                                       placeholder="e.g. Heathrow Airport executive chauffeur transfer"
                                     />
                                   </div>
@@ -3284,12 +3419,12 @@ export default function AdminDashboard() {
 
                             {/* Excerpt Link */}
                             <div>
-                              <span className="text-[#2271b1] hover:underline font-semibold cursor-pointer">Add an excerpt...</span>
+                              <span className="text-[#646970] text-xs">Tip: the short summary (excerpt) is set in the box on the left, above the content.</span>
                             </div>
 
                             {/* Word count stats */}
-                            <div className="text-[11px] text-[#646970] pb-2 border-b border-[#f0f0f1]">
-                              {postForm.content ? postForm.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length : 0} words, 1 minute read time. Last edited 6 months ago.
+                            <div className="text-xs text-[#646970] pb-2 border-b border-[#f0f0f1]">
+                              {postForm.content ? postForm.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length : 0} words · about {Math.max(1, Math.ceil((((postForm.content || "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length) / 200)))} min read
                             </div>
 
                             {/* Info Fields */}
@@ -3300,7 +3435,7 @@ export default function AdminDashboard() {
                                 <select
                                   value={postForm.published ? "published" : "draft"}
                                   onChange={e => setPostForm(prev => ({ ...prev, published: e.target.value === "published" }))}
-                                  className="border border-[#8c8f94] bg-white rounded-sm px-1 py-0.5 text-xs text-[#2c3338] outline-none text-right"
+                                  className="border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-sm text-[#2c3338] outline-none text-right"
                                 >
                                   <option value="published">Published</option>
                                   <option value="draft">Draft</option>
@@ -3309,12 +3444,12 @@ export default function AdminDashboard() {
 
                               {/* Publish Date */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Publish</span>
+                                <span className="text-[#646970]">Publish date</span>
                                 <input
                                   type="date"
                                   value={postForm.date ? postForm.date.split("T")[0] : ""}
                                   onChange={e => setPostForm(prev => ({ ...prev, date: e.target.value }))}
-                                  className="border border-[#8c8f94] bg-white rounded-sm px-1 py-0.5 text-xs text-[#2c3338] outline-none w-28 text-right"
+                                  className="border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-sm text-[#2c3338] outline-none w-28 text-right"
                                 />
                               </div>
 
@@ -3332,7 +3467,7 @@ export default function AdminDashboard() {
 
                               {/* Slug */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Slug</span>
+                                <span className="text-[#646970]" title="The end of the web address, e.g. /blog/my-post">Web address</span>
                                 <input
                                   type="text"
                                   value={postForm.slug}
@@ -3346,18 +3481,18 @@ export default function AdminDashboard() {
                               {/* Template */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
                                 <span className="text-[#646970]">Template</span>
-                                <select value={postForm.template} onChange={e => setPostForm({...postForm, template: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-1.5 py-0.5 text-xs text-[#2c3338] outline-none"><option value="Single Posts">Single Posts</option><option value="Full Width">Full Width</option><option value="Default Template">Default Template</option></select>
+                                <select value={postForm.template} onChange={e => setPostForm({...postForm, template: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-2 py-1 text-sm text-[#2c3338] outline-none"><option value="Single Posts">Single Posts</option><option value="Full Width">Full Width</option><option value="Default Template">Default Template</option></select>
                               </div>
 
                               {/* Discussion */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Discussion</span>
-                                <select value={postForm.discussion} onChange={e => setPostForm({...postForm, discussion: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-1.5 py-0.5 text-xs text-[#2c3338] outline-none"><option value="Open">Open</option><option value="Closed">Closed</option></select>
+                                <span className="text-[#646970]">Comments</span>
+                                <select value={postForm.discussion} onChange={e => setPostForm({...postForm, discussion: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-2 py-1 text-sm text-[#2c3338] outline-none"><option value="Open">Open</option><option value="Closed">Closed</option></select>
                               </div>
 
                               {/* Search visibility */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Search Visibility</span>
+                                <span className="text-[#646970]">Google</span>
                                 <label className="flex items-center gap-1.5 cursor-pointer">
                                   <input
                                     type="checkbox"
@@ -3365,7 +3500,7 @@ export default function AdminDashboard() {
                                     onChange={e => setPostForm({ ...postForm, noIndexNoFollow: e.target.checked })}
                                     className="rounded-sm border-[#8c8f94] text-[#2271b1]"
                                   />
-                                  <span className="text-[#2c3338]">Noindex</span>
+                                  <span className="text-[#2c3338]" title="Tick to stop Google showing this in search results (noindex)">Hide from Google</span>
                                 </label>
                               </div>
                             </div>
@@ -3375,14 +3510,19 @@ export default function AdminDashboard() {
                         {/* Actions footer inside sidebar */}
                         <div className="p-4 border-t border-[#f0f0f1] bg-[#f6f7f7] space-y-2">
                           <button
+                            type="submit"
+                            disabled={isSaving}
+                            className="w-full text-center bg-[#2271b1] hover:bg-[#135e96] text-white py-2.5 rounded font-semibold transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                          >
+                            {isSaving && <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>}
+                            {postForm.published ? "Save & publish" : "Save as draft"}
+                          </button>
+                          <button
                             type="button"
-                            onClick={() => {
-                              if (confirm("Move this post to trash?")) {
-                                if (editingPost) deletePost(editingPost.id);
-                                navigate("/admin/posts");
-                              }
+                            onClick={async () => {
+                              if (editingPost && await deletePost(editingPost.id)) navigate("/admin/posts");
                             }}
-                            className="w-full text-center border border-[#d63638] text-[#d63638] hover:bg-red-50 py-2 rounded font-semibold transition"
+                            className="w-full text-center border border-[#d63638] text-[#d63638] hover:bg-red-50 py-2 rounded font-semibold transition text-sm"
                           >
                             Move to trash
                           </button>
@@ -3400,7 +3540,7 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="text-xs text-[#50575e] space-x-1.5 mb-2">
+                  <div className="text-sm text-[#50575e] space-x-1.5 mb-2">
                     <span className="font-semibold text-[#000]">All ({posts.length})</span>
                     <span className="text-[#c3c4c7]">|</span>
                     <span className="text-[#2271b1] hover:underline cursor-pointer">Published ({posts.filter(p => p.published !== false).length})</span>
@@ -3428,8 +3568,8 @@ export default function AdminDashboard() {
                       </button>
                     </div>
                     <div>
-                      <input type="text" placeholder="Search Posts" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                        className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs outline-none focus:border-[#2271b1]" />
+                      <input type="text" placeholder="Search posts by title" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                        className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm outline-none focus:border-[#2271b1] w-full sm:w-64" />
                     </div>
                   </div>
 
@@ -3448,7 +3588,7 @@ export default function AdminDashboard() {
                       </thead>
                       <tbody className="divide-y divide-[#f0f0f1] text-[#2c3338]">
                         {posts.length === 0 ? (
-                          <tr><td colSpan={6} className="text-center py-8 text-[#646970]">No posts found.</td></tr>
+                          <tr><td colSpan={6} className="text-center py-10 text-[#646970]"><p className="text-sm font-semibold text-[#1d2327] mb-1">No blog posts yet</p><p className="text-sm">Click <button type="button" onClick={openNewPost} className="text-[#2271b1] font-semibold hover:underline">+ Add new post</button> to write your first one.</p></td></tr>
                         ) : posts.filter(p => p.title.toLowerCase().includes(searchQuery.toLowerCase())).map(p => (
                           quickEditingPostId === p.id ? (
                             <tr key={p.id} className="bg-[#f5f7fa] border-y-2 border-[#2271b1]">
@@ -3459,25 +3599,25 @@ export default function AdminDashboard() {
                                     {/* Left Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Title</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Title</label>
                                         <input
                                           type="text"
                                           value={quickPostForm.title}
                                           onChange={e => setQuickPostForm({ ...quickPostForm, title: e.target.value })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Slug</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Slug</label>
                                         <input
                                           type="text"
                                           value={quickPostForm.slug}
                                           onChange={e => setQuickPostForm({ ...quickPostForm, slug: e.target.value })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Date</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Date</label>
                                         <div className="flex gap-1 items-center">
                                           <select className="border border-[#8c8f94] bg-white rounded-sm px-1 py-1 text-xs text-[#2c3338] outline-none">
                                             <option>08-Aug</option>
@@ -3496,7 +3636,7 @@ export default function AdminDashboard() {
                                     {/* Middle Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Categories</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Categories</label>
                                         <div className="border border-[#c3c4c7] bg-white p-2.5 rounded-sm max-h-[100px] overflow-y-auto space-y-1.5">
                                           <label className="flex items-center gap-1.5">
                                             <input type="checkbox" defaultChecked className="rounded-sm border-[#8c8f94]" />
@@ -3513,11 +3653,11 @@ export default function AdminDashboard() {
                                         </div>
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Tags (comma-separated)</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Tags (comma-separated)</label>
                                         <input
                                           type="text"
                                           placeholder="travel, luxury, chauffeur"
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         />
                                       </div>
                                     </div>
@@ -3525,11 +3665,11 @@ export default function AdminDashboard() {
                                     {/* Right Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Status</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Status</label>
                                         <select
                                           value={quickPostForm.published ? "published" : "draft"}
                                           onChange={e => setQuickPostForm({ ...quickPostForm, published: e.target.value === "published" })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         >
                                           <option value="published">Published</option>
                                           <option value="draft">Draft</option>
@@ -3579,7 +3719,7 @@ export default function AdminDashboard() {
                               <td className="py-3 px-3 text-center"><input type="checkbox" className="rounded-sm border-[#8c8f94]" /></td>
                               <td className="py-3 px-3 font-semibold text-[#2271b1] max-w-xs">
                                 <span onClick={() => openEditPost(p)} className="hover:text-[#00a0d2] cursor-pointer text-sm block mb-1">{p.title}</span>
-                                <div className="hidden group-hover:flex items-center gap-1.5 text-xs font-normal text-[#555] select-none">
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs font-normal text-[#555] select-none">
                                   <button onClick={() => openEditPost(p)} className="text-[#2271b1] hover:text-[#00a0d2]">Edit</button>
                                   <span className="text-[#ddd]">|</span>
                                   <button onClick={() => openQuickEditPost(p)} className="text-[#2271b1] hover:text-[#00a0d2]">Quick Edit</button>
@@ -3611,20 +3751,22 @@ export default function AdminDashboard() {
           {/* ─── PAGES ──────────────────────────────────────────── */}
           {activeTab === "pages" && (
             <div className="space-y-4">
-              <div className="flex items-baseline gap-4 mb-2">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-1">
                 <h1 className="text-2xl font-semibold text-[#23282d] font-serif">Pages</h1>
                 {editingPage === undefined && (
                   <button onClick={openNewPage}
-                    className="border border-[#2271b1] text-[#2271b1] hover:bg-[#f0f6fa] hover:text-[#0a4b78] px-2.5 py-1 rounded text-xs font-semibold transition bg-white shadow-sm">
-                    Add New
+                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3.5 py-2 rounded text-sm font-semibold transition shadow-sm">
+                    + Add new page
                   </button>
                 )}
               </div>
 
+              <p className="text-sm text-[#646970] mb-3">The pages of your website. Starred (★) rows are the main built-in pages: click one to edit its text and pictures. Other rows are extra pages you have added.</p>
+
               {editingHomepage ? (
-                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm overflow-hidden shadow-sm">
+                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm shadow-sm">
                   {/* WordPress Style Editor Top Bar */}
-                  <div className="bg-white border-b border-[#c3c4c7] px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-xs text-[#2c3338] select-none">
+                  <div className="sticky top-0 z-20 bg-white border-b border-[#c3c4c7] shadow-sm px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-sm text-[#2c3338] select-none">
                     <div className="flex items-center gap-3">
                       <span className="font-semibold text-slate-800 text-[13px]">Homepage (Front Page Layout)</span>
                     </div>
@@ -3641,7 +3783,7 @@ export default function AdminDashboard() {
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                           </svg>
                         )}
-                        Save Homepage Content
+                        Save homepage
                       </button>
                       <button
                         type="button"
@@ -3654,7 +3796,7 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="p-2 sm:p-3 md:p-4 bg-[#f0f0f1]">
-                    <div className="bg-white border border-[#c3c4c7] border-l-4 border-l-[#72aee6] px-3 py-2 mb-4 text-xs text-[#2c3338] shadow-sm">
+                    <div className="bg-white border border-[#c3c4c7] border-l-4 border-l-[#72aee6] px-3 py-2.5 mb-4 text-sm text-[#2c3338] shadow-sm">
                       All texts on the website, including these, can also be edited in{" "}
                       <button type="button" onClick={() => navigate("/admin/content")} className="text-[#2271b1] hover:text-[#135e96] underline font-semibold">
                         Site Content
@@ -3705,11 +3847,11 @@ export default function AdminDashboard() {
                           <div className="flex border-b border-[#c3c4c7] text-xs font-semibold text-[#646970] bg-[#f6f7f7]">
                             <button type="button" className="flex-1 py-2 text-center bg-white text-[#2c3338] border-b-2 border-b-[#2271b1]">Homepage Layout</button>
                           </div>
-                          <div className="p-4 space-y-4 text-xs text-[#2c3338]">
+                          <div className="p-4 space-y-4 text-sm text-[#2c3338]">
                             <div className="pb-2 border-b border-[#f0f0f1]">
                               <span className="font-bold text-[#1d2327] text-[13px]">Front Page Settings</span>
                             </div>
-                            <p className="text-[#646970] text-[11px] leading-relaxed">
+                            <p className="text-[#646970] text-xs leading-relaxed">
                               Use this interface to manage all custom texts, indicators, links, and background banners for the front page layout.
                             </p>
                             <div className="py-2 border-t border-[#f0f0f1] text-[12px] space-y-1.5">
@@ -3726,7 +3868,7 @@ export default function AdminDashboard() {
                             onClick={() => saveHomepageSettings()}
                             className="w-full text-center bg-[#2271b1] hover:bg-[#135e96] text-white py-2 rounded font-semibold transition"
                           >
-                            Save Content
+                            Save homepage
                           </button>
                           <button
                             type="button"
@@ -3752,19 +3894,12 @@ export default function AdminDashboard() {
                   />
                 </div>
               ) : editingPage !== undefined ? (
-                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm overflow-hidden shadow-sm">
+                <div className="bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm shadow-sm">
                   {/* WordPress Style Editor Top Bar */}
-                  <div className="bg-white border-b border-[#c3c4c7] px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-xs text-[#2c3338] select-none">
+                  <div className="sticky top-0 z-20 bg-white border-b border-[#c3c4c7] shadow-sm px-3 sm:px-4 py-2.5 flex flex-wrap gap-2 items-center justify-between text-sm text-[#2c3338] select-none">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <span className="font-semibold text-slate-800 text-[13px] truncate max-w-[150px] sm:max-w-none">{pageForm.title || "Draft"} - Page</span>
-                      <div className="relative hidden md:block">
-                        <input
-                          type="text"
-                          readOnly
-                          value="Ctrl+K Search or jump to"
-                          className="bg-[#f0f0f1] text-[#646970] rounded px-3 py-1.5 text-[11px] outline-none w-44 cursor-default text-left select-none"
-                        />
-                      </div>
+                      <span className="hidden md:inline text-xs text-[#646970]">Nothing is saved until you click the blue button.</span>
                     </div>
                     <div className="flex items-center gap-1.5 sm:gap-3">
                       {/* External preview icon */}
@@ -3780,7 +3915,7 @@ export default function AdminDashboard() {
                       <a href={`/${pageForm.slug}`} target="_blank" rel="noreferrer" className="hidden sm:inline-block text-[#2271b1] hover:underline font-semibold mr-1">Preview</a>
 
                       <button type="button" onClick={() => savePage()} className="hidden sm:inline-block border border-[#2271b1] text-[#2271b1] hover:bg-slate-50 bg-white px-3 py-1.5 rounded-sm font-semibold transition">
-                        Copy this
+                        Quick save
                       </button>
 
                       <button type="button" className="p-1.5 hover:bg-slate-100 rounded text-[#2c3338]" title="Settings sidebar toggle">
@@ -3803,7 +3938,7 @@ export default function AdminDashboard() {
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                           </svg>
                         )}
-                        Save
+                        {pageForm.published ? "Save & publish" : "Save as draft"}
                       </button>
                     </div>
                   </div>
@@ -3829,7 +3964,7 @@ export default function AdminDashboard() {
 
                         <div className="bg-white border border-[#c3c4c7] rounded-sm p-4 space-y-4">
                           <div className="space-y-1">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wider text-[#646970]">Page Content</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Page content</label>
                             <div className="border border-[#c3c4c7] rounded-sm overflow-hidden bg-white">
                               {/* Editor Top Toolbar Header */}
                               <div className="bg-[#f6f7f7] border-b border-[#c3c4c7] px-3 py-2 flex items-center justify-between">
@@ -3839,10 +3974,10 @@ export default function AdminDashboard() {
                                     setEditorTarget("page");
                                     setEditorMediaModalOpen(true);
                                   }}
-                                  className="border border-[#8c8f94] bg-white text-[#2c3338] px-2.5 py-1 rounded-sm text-xs font-semibold hover:bg-slate-50 transition shadow-sm flex items-center gap-1.5"
+                                  className="border border-[#8c8f94] bg-white text-[#2c3338] px-3 py-1.5 rounded-sm text-sm font-semibold hover:bg-slate-50 transition shadow-sm flex items-center gap-1.5" title="Insert a picture from your Media Library"
                                 >
                                   <svg className="w-3.5 h-3.5 text-[#646970]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                  Add Media
+                                  Add image
                                 </button>
 
                                 {/* Visual/Text views toggle tabs */}
@@ -3871,7 +4006,7 @@ export default function AdminDashboard() {
                                   value={pageForm.content}
                                   onChange={e => setPageForm({ ...pageForm, content: e.target.value })}
                                   rows={15}
-                                  className="w-full font-mono text-xs p-4 focus:outline-none bg-white text-[#2c3338] border-0 outline-none block"
+                                  className="w-full font-mono text-sm p-4 focus:outline-none bg-white text-[#2c3338] border-0 outline-none block"
                                 />
                               )}
                             </div>
@@ -3912,28 +4047,28 @@ export default function AdminDashboard() {
                         {/* FAQs Editor Block (Pages) */}
                         <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm mt-6">
                           <div className="border-b border-[#f0f0f1] px-4 py-2.5 bg-[#f6f7f7] flex justify-between items-center">
-                            <h3 className="font-semibold text-xs text-[#2c3338]">Frequently Asked Questions (FAQ)</h3>
+                            <div><h3 className="font-semibold text-sm text-[#1d2327]">Questions &amp; answers (FAQ)</h3><p className="text-xs text-[#646970] mt-0.5">Optional. Common customer questions shown on the page. Google can show them in search results too.</p></div>
                             <button
                               type="button"
                               onClick={() => setPageForm(prev => ({ ...prev, faqs: [...(prev.faqs || []), { question: "", answer: "" }] }))}
-                              className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded-sm text-[10px] font-semibold transition"
+                              className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded-sm text-xs font-semibold transition shrink-0 ml-3"
                             >
                               + Add FAQ
                             </button>
                           </div>
                           <div className="p-4 space-y-4">
                             <div>
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1">FAQ SECTION TITLE</label>
+                              <label className="block text-xs font-semibold text-[#646970] mb-1">FAQ SECTION TITLE</label>
                               <input
                                 type="text"
                                 value={pageForm.faqTitle || ""}
                                 onChange={e => setPageForm(prev => ({ ...prev, faqTitle: e.target.value }))}
                                 placeholder="Frequently Asked Questions"
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                               />
                             </div>
                             {(!pageForm.faqs || pageForm.faqs.length === 0) ? (
-                              <p className="text-xs text-slate-400">No FAQs added yet. Click "+ Add FAQ" to create one.</p>
+                              <p className="text-sm text-[#646970]">No questions added yet. Click "+ Add FAQ" (top right of this box) to add one.</p>
                             ) : (
                               (pageForm.faqs || []).map((faq: any, idx: number) => (
                                 <div key={idx} className="border border-slate-200 p-3 rounded bg-slate-50 relative space-y-2">
@@ -3974,7 +4109,7 @@ export default function AdminDashboard() {
                                     </button>
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1">QUESTION</label>
+                                    <label className="block text-xs font-semibold text-[#1d2327] mb-1">Question</label>
                                     <input
                                       type="text"
                                       value={faq.question || ""}
@@ -3983,11 +4118,11 @@ export default function AdminDashboard() {
                                         setPageForm(prev => ({ ...prev, faqs: (prev.faqs || []).map((f: any, i: number) => i === idx ? { ...f, question: v } : f) }));
                                       }}
                                       placeholder="Enter FAQ Question..."
-                                      className="w-[calc(100%-5rem)] border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                      className="w-[calc(100%-5rem)] border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                     />
                                   </div>
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1">ANSWER</label>
+                                    <label className="block text-xs font-semibold text-[#1d2327] mb-1">Answer</label>
                                     <textarea
                                       rows={2}
                                       value={faq.answer || ""}
@@ -3996,7 +4131,7 @@ export default function AdminDashboard() {
                                         setPageForm(prev => ({ ...prev, faqs: (prev.faqs || []).map((f: any, i: number) => i === idx ? { ...f, answer: v } : f) }));
                                       }}
                                       placeholder="Enter FAQ Answer..."
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                     />
                                   </div>
                                 </div>
@@ -4011,10 +4146,10 @@ export default function AdminDashboard() {
                         <div>
                           {/* Sidebar Tabs */}
                           <div className="flex border-b border-[#c3c4c7] text-xs font-semibold text-[#646970] bg-[#f6f7f7]">
-                            <button type="button" className="flex-1 py-2 text-center bg-white text-[#2c3338] border-b-2 border-b-[#2271b1]">Page</button>
+                            <button type="button" className="flex-1 py-2 text-center bg-white text-[#2c3338] border-b-2 border-b-[#2271b1]">Page settings</button>
                           </div>
 
-                          <div className="p-4 space-y-5 text-xs text-[#2c3338]">
+                          <div className="p-4 space-y-5 text-sm text-[#2c3338]">
                             {/* Title info */}
                             <div className="flex justify-between items-center pb-2 border-b border-[#f0f0f1]">
                               <span className="font-bold text-[#1d2327] text-[13px]">{pageForm.title || "Untitled"}</span>
@@ -4023,12 +4158,13 @@ export default function AdminDashboard() {
 
                             {/* Featured Image Selector Placeholder */}
                             <div>
-                              <span className="block font-semibold text-[#2c3338] mb-2">Featured image</span>
+                              <span className="block font-semibold text-[#2c3338] mb-0.5">Featured image</span>
+                              <p className="text-xs text-[#646970] mb-2">The main picture shown at the top of the page.</p>
                               {pageForm.image ? (
                                 <div className="relative group aspect-video rounded border border-[#c3c4c7] overflow-hidden bg-slate-50 flex items-center justify-center">
                                   <img src={pageForm.image} alt="preview" className="max-w-full max-h-full object-cover" />
                                   <button type="button" onClick={() => setPageForm({ ...pageForm, image: "" })}
-                                    className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition hover:bg-red-700">
+                                    title="Remove image" aria-label="Remove image" className="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 shadow transition hover:bg-red-700">
                                     <X className="w-3 h-3" />
                                   </button>
                                 </div>
@@ -4047,8 +4183,8 @@ export default function AdminDashboard() {
                             </div>
 
                             {/* Word count stats */}
-                            <div className="text-[11px] text-[#646970] pb-2 border-b border-[#f0f0f1]">
-                              {pageForm.content ? pageForm.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length : 0} words, 1 minute read time. Last edited 6 months ago.
+                            <div className="text-xs text-[#646970] pb-2 border-b border-[#f0f0f1]">
+                              {pageForm.content ? pageForm.content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length : 0} words · about {Math.max(1, Math.ceil((((pageForm.content || "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length) / 200)))} min read
                             </div>
 
                             {/* Info Fields */}
@@ -4059,7 +4195,7 @@ export default function AdminDashboard() {
                                 <select
                                   value={pageForm.published ? "published" : "draft"}
                                   onChange={e => setPageForm(prev => ({ ...prev, published: e.target.value === "published" }))}
-                                  className="border border-[#8c8f94] bg-white rounded-sm px-1 py-0.5 text-xs text-[#2c3338] outline-none text-right"
+                                  className="border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-sm text-[#2c3338] outline-none text-right"
                                 >
                                   <option value="published">Published</option>
                                   <option value="draft">Draft</option>
@@ -4068,18 +4204,18 @@ export default function AdminDashboard() {
 
                               {/* Publish Date */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Publish</span>
+                                <span className="text-[#646970]">Publish date</span>
                                 <input
                                   type="date"
                                   value={pageForm.date ? pageForm.date.split("T")[0] : ""}
                                   onChange={e => setPageForm(prev => ({ ...prev, date: e.target.value }))}
-                                  className="border border-[#8c8f94] bg-white rounded-sm px-1 py-0.5 text-xs text-[#2c3338] outline-none w-28 text-right"
+                                  className="border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-sm text-[#2c3338] outline-none w-28 text-right"
                                 />
                               </div>
 
                               {/* Slug */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Slug</span>
+                                <span className="text-[#646970]" title="The end of the web address, e.g. /my-page">Web address</span>
                                 <input
                                   type="text"
                                   value={pageForm.slug}
@@ -4093,18 +4229,18 @@ export default function AdminDashboard() {
                               {/* Template */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
                                 <span className="text-[#646970]">Template</span>
-                                <select value={pageForm.template} onChange={e => setPageForm({...pageForm, template: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-1.5 py-0.5 text-xs text-[#2c3338] outline-none"><option value="Default Template">Default Template</option><option value="Full Width">Full Width</option><option value="Landing Page">Landing Page</option><option value="About Page">About Page</option><option value="Contact Page">Contact Page</option></select>
+                                <select value={pageForm.template} onChange={e => setPageForm({...pageForm, template: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-2 py-1 text-sm text-[#2c3338] outline-none"><option value="Default Template">Default Template</option><option value="Full Width">Full Width</option><option value="Landing Page">Landing Page</option><option value="About Page">About Page</option><option value="Contact Page">Contact Page</option></select>
                               </div>
 
                               {/* Discussion */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Discussion</span>
-                                <select value={pageForm.discussion} onChange={e => setPageForm({...pageForm, discussion: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-1.5 py-0.5 text-xs text-[#2c3338] outline-none"><option value="Open">Open</option><option value="Closed">Closed</option></select>
+                                <span className="text-[#646970]">Comments</span>
+                                <select value={pageForm.discussion} onChange={e => setPageForm({...pageForm, discussion: e.target.value})} className="border border-[#c3c4c7] bg-white rounded px-2 py-1 text-sm text-[#2c3338] outline-none"><option value="Open">Open</option><option value="Closed">Closed</option></select>
                               </div>
 
                               {/* Search visibility */}
                               <div className="flex justify-between items-center py-2 border-b border-[#f0f0f1] text-[13px]">
-                                <span className="text-[#646970]">Search Visibility</span>
+                                <span className="text-[#646970]">Google</span>
                                 <label className="flex items-center gap-1.5 cursor-pointer">
                                   <input
                                     type="checkbox"
@@ -4112,7 +4248,7 @@ export default function AdminDashboard() {
                                     onChange={e => setPageForm({ ...pageForm, noIndexNoFollow: e.target.checked })}
                                     className="rounded-sm border-[#8c8f94] text-[#2271b1]"
                                   />
-                                  <span className="text-[#2c3338]">Noindex</span>
+                                  <span className="text-[#2c3338]" title="Tick to stop Google showing this in search results (noindex)">Hide from Google</span>
                                 </label>
                               </div>
                             </div>
@@ -4122,14 +4258,19 @@ export default function AdminDashboard() {
                         {/* Actions footer inside sidebar */}
                         <div className="p-4 border-t border-[#f0f0f1] bg-[#f6f7f7] space-y-2">
                           <button
+                            type="submit"
+                            disabled={isSaving}
+                            className="w-full text-center bg-[#2271b1] hover:bg-[#135e96] text-white py-2.5 rounded font-semibold transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                          >
+                            {isSaving && <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>}
+                            {pageForm.published ? "Save & publish" : "Save as draft"}
+                          </button>
+                          <button
                             type="button"
-                            onClick={() => {
-                              if (confirm("Move this page to trash?")) {
-                                if (editingPage) deletePage(editingPage.id);
-                                navigate("/admin/pages");
-                              }
+                            onClick={async () => {
+                              if (editingPage && await deletePage(editingPage.id)) navigate("/admin/pages");
                             }}
-                            className="w-full text-center border border-[#d63638] text-[#d63638] hover:bg-red-50 py-2 rounded font-semibold transition"
+                            className="w-full text-center border border-[#d63638] text-[#d63638] hover:bg-red-50 py-2 rounded font-semibold transition text-sm"
                           >
                             Move to trash
                           </button>
@@ -4147,7 +4288,7 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <div className="text-xs text-[#50575e] space-x-1.5 mb-2">
+                  <div className="text-sm text-[#50575e] space-x-1.5 mb-2">
                     <span className="font-semibold text-[#000]">All ({pages.length})</span>
                   </div>
 
@@ -4162,8 +4303,8 @@ export default function AdminDashboard() {
                       </button>
                     </div>
                     <div>
-                      <input type="text" placeholder="Search Pages" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                        className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs outline-none focus:border-[#2271b1]" />
+                      <input type="text" placeholder="Search pages by title" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                        className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm outline-none focus:border-[#2271b1] w-full sm:w-64" />
                     </div>
                   </div>
 
@@ -4188,7 +4329,7 @@ export default function AdminDashboard() {
                               <span onClick={() => navigate("/admin/pages/homepage")} className="hover:text-[#00a0d2] cursor-pointer text-sm block mb-1 font-bold text-emerald-800">
                                 Homepage (Front Page Layout)
                               </span>
-                              <div className="hidden group-hover:flex items-center gap-1.5 text-xs font-normal text-[#555] select-none">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs font-normal text-[#555] select-none">
                                 <button onClick={() => navigate("/admin/pages/homepage")} className="text-[#2271b1] hover:text-[#00a0d2]">Edit Content</button>
                                 <span className="text-[#ddd]">|</span>
                                 <a href="/" target="_blank" rel="noreferrer" className="text-[#2271b1] hover:text-[#00a0d2]">View Live</a>
@@ -4207,7 +4348,7 @@ export default function AdminDashboard() {
                               <span onClick={() => navigate("/admin/pages/services-page")} className="hover:text-[#00a0d2] cursor-pointer text-sm block mb-1 font-bold text-emerald-800">
                                 Services Main Page (/services)
                               </span>
-                              <div className="hidden group-hover:flex items-center gap-1.5 text-xs font-normal text-[#555] select-none">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs font-normal text-[#555] select-none">
                                 <button onClick={() => navigate("/admin/pages/services-page")} className="text-[#2271b1] hover:text-[#00a0d2]">Edit Content</button>
                                 <span className="text-[#ddd]">|</span>
                                 <a href="/services" target="_blank" rel="noreferrer" className="text-[#2271b1] hover:text-[#00a0d2]">View Live</a>
@@ -4227,7 +4368,7 @@ export default function AdminDashboard() {
                               <span onClick={() => navigate("/admin/pages/service-areas-page")} className="hover:text-[#00a0d2] cursor-pointer text-sm block mb-1 font-bold text-emerald-800">
                                 Service Areas Main Page (/service-areas)
                               </span>
-                              <div className="hidden group-hover:flex items-center gap-1.5 text-xs font-normal text-[#555] select-none">
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs font-normal text-[#555] select-none">
                                 <button onClick={() => navigate("/admin/pages/service-areas-page")} className="text-[#2271b1] hover:text-[#00a0d2]">Edit Content</button>
                                 <span className="text-[#ddd]">|</span>
                                 <a href="/service-areas" target="_blank" rel="noreferrer" className="text-[#2271b1] hover:text-[#00a0d2]">View Live</a>
@@ -4239,7 +4380,7 @@ export default function AdminDashboard() {
                           </tr>
                         )}
 {pages.length === 0 ? (
-                          <tr><td colSpan={5} className="text-center py-8 text-[#646970]">No pages found.</td></tr>
+                          <tr><td colSpan={5} className="text-center py-10 text-[#646970]"><p className="text-sm font-semibold text-[#1d2327] mb-1">No extra pages yet</p><p className="text-sm">The starred pages above are built in. Click <button type="button" onClick={openNewPage} className="text-[#2271b1] font-semibold hover:underline">+ Add new page</button> to create another one (e.g. a special offer page).</p></td></tr>
                         ) : pages.filter(p => (p.title || "").toLowerCase().includes(searchQuery.toLowerCase())).map(p => {
                           const pageId = p.id || p._id || p.slug;
                           return quickEditingPageId === pageId ? (
@@ -4251,25 +4392,25 @@ export default function AdminDashboard() {
                                     {/* Left Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Title</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Title</label>
                                         <input
                                           type="text"
                                           value={quickPageForm.title}
                                           onChange={e => setQuickPageForm({ ...quickPageForm, title: e.target.value })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Slug</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Slug</label>
                                         <input
                                           type="text"
                                           value={quickPageForm.slug}
                                           onChange={e => setQuickPageForm({ ...quickPageForm, slug: e.target.value })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Date</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Date</label>
                                         <div className="flex gap-1 items-center">
                                           <select className="border border-[#8c8f94] bg-white rounded-sm px-1 py-1 text-xs text-[#2c3338] outline-none">
                                             <option>08-Aug</option>
@@ -4288,8 +4429,8 @@ export default function AdminDashboard() {
                                     {/* Middle Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Parent Page</label>
-                                        <select className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs text-[#2c3338] outline-none">
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Parent Page</label>
+                                        <select className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-[#2c3338] outline-none">
                                           <option>(no parent)</option>
                                           {pages.filter(item => item.id !== p.id).map(item => (
                                             <option key={item.id} value={item.id}>{item.title}</option>
@@ -4297,16 +4438,16 @@ export default function AdminDashboard() {
                                         </select>
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Order</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Order</label>
                                         <input
                                           type="number"
                                           defaultValue={0}
-                                          className="w-20 border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs text-[#2c3338]"
+                                          className="w-20 border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-[#2c3338]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Template</label>
-                                        <select className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs text-[#2c3338] outline-none">
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Template</label>
+                                        <select className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-[#2c3338] outline-none">
                                           <option>Default Template</option>
                                           <option>Full Width Page</option>
                                           <option>Landing Page</option>
@@ -4317,11 +4458,11 @@ export default function AdminDashboard() {
                                     {/* Right Column */}
                                     <div className="space-y-3">
                                       <div>
-                                        <label className="block text-[11px] font-semibold text-[#2c3338] mb-1">Status</label>
+                                        <label className="block text-xs font-semibold text-[#2c3338] mb-1">Status</label>
                                         <select
                                           value={quickPageForm.published ? "published" : "draft"}
                                           onChange={e => setQuickPageForm({ ...quickPageForm, published: e.target.value === "published" })}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-[#2c3338]"
                                         >
                                           <option value="published">Published</option>
                                           <option value="draft">Draft</option>
@@ -4364,7 +4505,7 @@ export default function AdminDashboard() {
                               <td className="py-3 px-3 text-center"><input type="checkbox" className="rounded-sm border-[#8c8f94]" /></td>
                               <td className="py-3 px-3 font-semibold text-[#2271b1] max-w-xs">
                                 <span onClick={() => openEditPage(p)} className="hover:text-[#00a0d2] cursor-pointer text-sm block mb-1">{p.title || "(no title)"}</span>
-                                <div className="hidden group-hover:flex items-center gap-1.5 text-xs font-normal text-[#555] select-none">
+                                <div className="flex flex-wrap items-center gap-1.5 text-xs font-normal text-[#555] select-none">
                                   <button onClick={() => openEditPage(p)} className="text-[#2271b1] hover:text-[#00a0d2]">Edit</button>
                                   <span className="text-[#ddd]">|</span>
                                   <button onClick={() => openQuickEditPage(p)} className="text-[#2271b1] hover:text-[#00a0d2]">Quick Edit</button>
@@ -4397,17 +4538,17 @@ export default function AdminDashboard() {
                 <div>
                   <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327]">
                     {editingService === "page-settings"
-                      ? "Services Page Settings"
+                      ? "Main Services page"
                       : editingService !== undefined
                       ? (editingService?.id ? `Edit Service: ${serviceForm.title}` : "Add New Service")
-                      : "Services Management"}
+                      : "Services"}
                   </h1>
-                  <p className="text-[#646970] text-xs mt-0.5">
+                  <p className="text-[#646970] text-sm mt-0.5">
                     {editingService === "page-settings"
-                      ? "Manage the Hero, Why Choose, and How It Works sections of the public /services page."
+                      ? "Change the texts and pictures of your main Services page (/services), section by section. Press Save when done."
                       : editingService !== undefined
-                      ? "Every new service automatically uses the luxury dark & gold template."
-                      : "Create and manage your luxury services catalog. All changes reflect instantly on the public website."}
+                      ? "Fill in this service's page from top to bottom, then press the blue button at the top to save it. It uses the same dark & gold design as your other services."
+                      : "These are the services you offer (airport transfers, weddings...). Each one has its own page on the website. Click a service to edit it, or press \"Add New Service\"."}
                   </p>
                 </div>
 
@@ -4426,7 +4567,7 @@ export default function AdminDashboard() {
                         className="border border-[#c3c4c7] hover:bg-slate-50 bg-white text-[#2c3338] px-3.5 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1.5"
                       >
                         <Settings className="w-3.5 h-3.5 text-slate-600" />
-                        Page Settings
+                        Edit main Services page
                       </button>
                       <a
                         href="/services"
@@ -4435,7 +4576,7 @@ export default function AdminDashboard() {
                         className="border border-[#c3c4c7] hover:bg-slate-50 bg-white text-[#2271b1] px-3 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1"
                       >
                         <ExternalLink className="w-3 h-3" />
-                        View /services
+                        View Services page
                       </a>
                     </>
                   ) : editingService === "page-settings" ? (
@@ -4446,7 +4587,7 @@ export default function AdminDashboard() {
                         className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-1.5 rounded text-xs font-semibold shadow-sm transition flex items-center gap-1.5 disabled:opacity-50"
                       >
                         <Save className="w-3.5 h-3.5" />
-                        {isSaving ? "Saving..." : "Save Page Settings"}
+                        {isSaving ? "Saving..." : "Save changes"}
                       </button>
                       <button
                         onClick={() => navigate("/admin/services")}
@@ -4495,7 +4636,7 @@ export default function AdminDashboard() {
                     <div>
                       <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                         <Settings className="w-5 h-5 text-emerald-600" />
-                        Services Page Full Section Management
+                        Main Services page (/services)
                       </h2>
                       <p className="text-xs text-slate-500 mt-0.5">
                         Manage headlines, descriptions, media, icons, and visibility for every section on the <span className="font-semibold text-slate-700">/services</span> page.
@@ -4545,63 +4686,63 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Badge Tag</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Hero Badge Tag</label>
                         <input
                           type="text"
                           value={servicesPageSettings.hero_tag || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="OUR SERVICES"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Headline</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Hero Headline</label>
                         <input
                           type="text"
                           value={servicesPageSettings.hero_title || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Premium, Reliable & Comfortable Travel Services"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Subtitle / Description</label>
+                      <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Hero Subtitle / Description</label>
                       <textarea
                         rows={2}
                         value={servicesPageSettings.hero_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                         placeholder="From airport transfers to long-distance journeys..."
                       />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Button Text</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Hero Button Text</label>
                         <input
                           type="text"
                           value={servicesPageSettings.hero_button_text || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_button_text: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Book Your Journey"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Hero Button Target URL</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Hero Button Target URL</label>
                         <input
                           type="text"
                           value={servicesPageSettings.hero_button_url || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, hero_button_url: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="/#calculator"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <span className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Hero Background Image</span>
+                      <span className="block text-sm font-semibold text-[#1d2327] mb-1.5 ">Hero Background Image</span>
                       {servicesPageSettings.hero_image ? (
                         <div className="relative group aspect-[3/1] max-w-lg rounded border border-[#c3c4c7] overflow-hidden bg-slate-900 flex items-center justify-center">
                           <img src={servicesPageSettings.hero_image} alt="Hero preview" className="w-full h-full object-cover" />
@@ -4651,34 +4792,34 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Tag</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Catalog Tag</label>
                         <input
                           type="text"
                           value={servicesPageSettings.catalog_tag || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="OUR SERVICES"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Title</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Catalog Title</label>
                         <input
                           type="text"
                           value={servicesPageSettings.catalog_title || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Travel Solutions for Every Journey"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Catalog Description</label>
+                      <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Catalog Description</label>
                       <textarea
                         rows={2}
                         value={servicesPageSettings.catalog_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, catalog_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                         placeholder="Whether it's a quick airport transfer or a long-distance trip..."
                       />
                     </div>
@@ -4688,7 +4829,7 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => navigate("/admin/services")}
-                        className="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1 rounded text-[11px] font-semibold transition"
+                        className="bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1 rounded text-xs font-semibold transition"
                       >
                         Manage Service Cards
                       </button>
@@ -4730,34 +4871,34 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Tag</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Tag</label>
                         <input
                           type="text"
                           value={servicesPageSettings.how_it_works_tag || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="HOW IT WORKS"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Title</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Title</label>
                         <input
                           type="text"
                           value={servicesPageSettings.how_it_works_title || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Simple Steps to Your Destination"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Description</label>
+                      <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Description</label>
                       <textarea
                         rows={2}
                         value={servicesPageSettings.how_it_works_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, how_it_works_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                         placeholder="Booking your journey with TravelLuxx is quick and easy. Follow these simple steps..."
                       />
                     </div>
@@ -4765,7 +4906,7 @@ export default function AdminDashboard() {
                     {/* Process Steps Manager */}
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                        <label className="block text-sm font-bold text-[#1d2327] ">
                           Process Steps ({Array.isArray(servicesPageSettings.how_it_works_steps) ? servicesPageSettings.how_it_works_steps.length : 0})
                         </label>
                         <div className="flex items-center gap-2">
@@ -4819,7 +4960,7 @@ export default function AdminDashboard() {
                               <div key={idx} className="border border-[#c3c4c7] rounded bg-[#fbfbfc] p-4 relative space-y-3 shadow-sm">
                                 <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                                   <div className="flex items-center gap-2">
-                                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center">
+                                    <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">
                                       {step.number || `0${idx + 1}`}
                                     </span>
                                     <span className="font-bold text-xs text-slate-700 uppercase tracking-wider">
@@ -4837,7 +4978,7 @@ export default function AdminDashboard() {
                                           list[idx] = temp;
                                           setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                         }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                         title="Move Up"
                                       >
                                         ↑
@@ -4853,7 +4994,7 @@ export default function AdminDashboard() {
                                           list[idx] = temp;
                                           setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                         }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                         title="Move Down"
                                       >
                                         ↓
@@ -4862,6 +5003,7 @@ export default function AdminDashboard() {
                                     <button
                                       type="button"
                                       onClick={() => {
+                                        if (!window.confirm("Delete this step?")) return;
                                         const list = servicesPageSettings.how_it_works_steps.filter((_: any, i: number) => i !== idx);
                                         setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                       }}
@@ -4875,7 +5017,7 @@ export default function AdminDashboard() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Number</label>
+                                    <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Number</label>
                                     <input
                                       type="text"
                                       value={step.number || ""}
@@ -4885,12 +5027,12 @@ export default function AdminDashboard() {
                                         setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                       }}
                                       placeholder="01"
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
+                                    <label className="block text-sm font-semibold text-[#1d2327] mb-1">Icon</label>
                                     <select
                                       value={step.icon || "CalendarDays"}
                                       onChange={e => {
@@ -4898,7 +5040,7 @@ export default function AdminDashboard() {
                                         list[idx].icon = e.target.value;
                                         setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                       }}
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                     >
                                       {AVAILABLE_SERVICE_ICONS.map(ic => (
                                         <option key={ic} value={ic}>{ic}</option>
@@ -4907,7 +5049,7 @@ export default function AdminDashboard() {
                                   </div>
 
                                   <div className="sm:col-span-2">
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Title</label>
+                                    <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Title</label>
                                     <input
                                       type="text"
                                       value={step.title || ""}
@@ -4917,13 +5059,13 @@ export default function AdminDashboard() {
                                         setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                       }}
                                       placeholder="e.g. Book Your Journey"
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Description</label>
+                                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Description</label>
                                   <textarea
                                     rows={2}
                                     value={step.description || ""}
@@ -4933,7 +5075,7 @@ export default function AdminDashboard() {
                                       setServicesPageSettings({ ...servicesPageSettings, how_it_works_steps: list });
                                     }}
                                     placeholder="Describe this step..."
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                   />
                                 </div>
                               </div>
@@ -4966,40 +5108,40 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Tag</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Tag</label>
                         <input
                           type="text"
                           value={servicesPageSettings.why_choose_tag || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, why_choose_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="WHY CHOOSE TRAVELLUXX"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Title</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Title</label>
                         <input
                           type="text"
                           value={servicesPageSettings.why_choose_title || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, why_choose_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Your Trusted Travel Partner"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">Section Description</label>
+                      <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">Section Description</label>
                       <textarea
                         rows={2}
                         value={servicesPageSettings.why_choose_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, why_choose_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                         placeholder="We go the extra mile to ensure your journey is comfortable..."
                       />
                     </div>
 
                     <div>
-                      <span className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">Background Overlay Image (Right-Hand Luxury Vehicle Texture)</span>
+                      <span className="block text-sm font-semibold text-[#1d2327] mb-1.5 ">Background Overlay Image (Right-Hand Luxury Vehicle Texture)</span>
                       {servicesPageSettings.why_choose_bg_image ? (
                         <div className="relative group aspect-[3/1] max-w-lg rounded border border-[#c3c4c7] overflow-hidden bg-slate-900 flex items-center justify-center">
                           <img src={servicesPageSettings.why_choose_bg_image} alt="Why Choose background preview" className="w-full h-full object-cover" />
@@ -5029,7 +5171,7 @@ export default function AdminDashboard() {
                     {/* Why Choose Feature Cards Manager */}
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                        <label className="block text-sm font-bold text-[#1d2327] ">
                           Feature Cards ({Array.isArray(servicesPageSettings.why_choose_items) ? servicesPageSettings.why_choose_items.length : 0})
                         </label>
                         <div className="flex items-center gap-2">
@@ -5101,7 +5243,7 @@ export default function AdminDashboard() {
                                           list[idx] = temp;
                                           setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                         }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                         title="Move Up"
                                       >
                                         ↑
@@ -5117,7 +5259,7 @@ export default function AdminDashboard() {
                                           list[idx] = temp;
                                           setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                         }}
-                                        className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                        className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                         title="Move Down"
                                       >
                                         ↓
@@ -5126,6 +5268,7 @@ export default function AdminDashboard() {
                                     <button
                                       type="button"
                                       onClick={() => {
+                                        if (!window.confirm("Delete this item?")) return;
                                         const list = servicesPageSettings.why_choose_items.filter((_: any, i: number) => i !== idx);
                                         setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                       }}
@@ -5139,7 +5282,7 @@ export default function AdminDashboard() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                   <div>
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
+                                    <label className="block text-sm font-semibold text-[#1d2327] mb-1">Icon</label>
                                     <select
                                       value={item.icon || "ShieldCheck"}
                                       onChange={e => {
@@ -5147,7 +5290,7 @@ export default function AdminDashboard() {
                                         list[idx].icon = e.target.value;
                                         setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                       }}
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                     >
                                       {AVAILABLE_SERVICE_ICONS.map(ic => (
                                         <option key={ic} value={ic}>{ic}</option>
@@ -5156,7 +5299,7 @@ export default function AdminDashboard() {
                                   </div>
 
                                   <div className="sm:col-span-2">
-                                    <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Feature Title</label>
+                                    <label className="block text-sm font-semibold text-[#1d2327] mb-1">Feature Title</label>
                                     <input
                                       type="text"
                                       value={item.title || ""}
@@ -5166,13 +5309,13 @@ export default function AdminDashboard() {
                                         setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                       }}
                                       placeholder="e.g. Professional & Experienced Drivers"
-                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                      className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                     />
                                   </div>
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Feature Description</label>
+                                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">Feature Description</label>
                                   <textarea
                                     rows={2}
                                     value={item.description || ""}
@@ -5182,7 +5325,7 @@ export default function AdminDashboard() {
                                       setServicesPageSettings({ ...servicesPageSettings, why_choose_items: list });
                                     }}
                                     placeholder="Brief description of this benefit..."
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                   />
                                 </div>
                               </div>
@@ -5229,34 +5372,34 @@ export default function AdminDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">FAQ Badge Tag</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">FAQ Badge Tag</label>
                         <input
                           type="text"
                           value={servicesPageSettings.faq_tag || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, faq_tag: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="FREQUENTLY ASKED QUESTIONS"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">FAQ Section Title</label>
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">FAQ Section Title</label>
                         <input
                           type="text"
                           value={servicesPageSettings.faq_title || ""}
                           onChange={e => setServicesPageSettings({ ...servicesPageSettings, faq_title: e.target.value })}
-                          className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           placeholder="Got Questions? We Have Answers"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-[#1d2327] mb-1 uppercase tracking-wide">FAQ Section Description</label>
+                      <label className="block text-sm font-semibold text-[#1d2327] mb-1 ">FAQ Section Description</label>
                       <textarea
                         rows={2}
                         value={servicesPageSettings.faq_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, faq_description: e.target.value })}
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                         placeholder="Everything you need to know about our chauffeur services, booking process, flight monitoring, and luxury vehicles."
                       />
                     </div>
@@ -5264,7 +5407,7 @@ export default function AdminDashboard() {
                     {/* FAQ Items List */}
                     <div className="space-y-3 pt-2">
                       <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                        <label className="block text-sm font-bold text-[#1d2327] ">
                           FAQ Items ({Array.isArray(servicesPageSettings.faqs) ? servicesPageSettings.faqs.length : 0})
                         </label>
                       </div>
@@ -5311,7 +5454,7 @@ export default function AdminDashboard() {
                                         newFaqs[idx] = temp;
                                         setServicesPageSettings({ ...servicesPageSettings, faqs: newFaqs });
                                       }}
-                                      className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                      className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                       title="Move Up"
                                     >
                                       ↑
@@ -5327,7 +5470,7 @@ export default function AdminDashboard() {
                                         newFaqs[idx] = temp;
                                         setServicesPageSettings({ ...servicesPageSettings, faqs: newFaqs });
                                       }}
-                                      className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                      className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                       title="Move Down"
                                     >
                                       ↓
@@ -5336,6 +5479,7 @@ export default function AdminDashboard() {
                                   <button
                                     type="button"
                                     onClick={() => {
+                                      if (!window.confirm("Delete this question and answer?")) return;
                                       const newFaqs = servicesPageSettings.faqs.filter((_: any, i: number) => i !== idx);
                                       setServicesPageSettings({ ...servicesPageSettings, faqs: newFaqs });
                                     }}
@@ -5348,7 +5492,7 @@ export default function AdminDashboard() {
                               </div>
 
                               <div>
-                                <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Question</label>
+                                <label className="block text-sm font-semibold text-[#1d2327] mb-1">Question</label>
                                 <input
                                   type="text"
                                   value={faq.question || ""}
@@ -5358,12 +5502,12 @@ export default function AdminDashboard() {
                                     setServicesPageSettings({ ...servicesPageSettings, faqs: newFaqs });
                                   }}
                                   placeholder="e.g. What happens if my flight arrives early or late?"
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Answer</label>
+                                <label className="block text-sm font-semibold text-[#1d2327] mb-1">Answer</label>
                                 <textarea
                                   rows={2}
                                   value={faq.answer || ""}
@@ -5373,7 +5517,7 @@ export default function AdminDashboard() {
                                     setServicesPageSettings({ ...servicesPageSettings, faqs: newFaqs });
                                   }}
                                   placeholder="Enter the detailed answer for your clients..."
-                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                  className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                 />
                               </div>
                             </div>
@@ -5397,10 +5541,10 @@ export default function AdminDashboard() {
 
                     <div>
                       <div className="flex justify-between items-center mb-1">
-                        <label className="block text-xs font-semibold text-[#1d2327] uppercase tracking-wide">
+                        <label className="block text-sm font-semibold text-[#1d2327] ">
                           SEO Meta Title
                         </label>
-                        <span className="text-[10px] text-slate-500 font-mono">
+                        <span className="text-xs text-slate-500 font-mono">
                           {(servicesPageSettings.meta_title || "").length} / 60 chars recommended
                         </span>
                       </div>
@@ -5409,16 +5553,16 @@ export default function AdminDashboard() {
                         value={servicesPageSettings.meta_title || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, meta_title: e.target.value })}
                         placeholder="Premium Chauffeur & Airport Travel Services | TravelLuxx UK"
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                       />
                     </div>
 
                     <div>
                       <div className="flex justify-between items-center mb-1">
-                        <label className="block text-xs font-semibold text-[#1d2327] uppercase tracking-wide">
+                        <label className="block text-sm font-semibold text-[#1d2327] ">
                           SEO Meta Description
                         </label>
-                        <span className="text-[10px] text-slate-500 font-mono">
+                        <span className="text-xs text-slate-500 font-mono">
                           {(servicesPageSettings.meta_description || "").length} / 160 chars recommended
                         </span>
                       </div>
@@ -5427,13 +5571,13 @@ export default function AdminDashboard() {
                         value={servicesPageSettings.meta_description || ""}
                         onChange={e => setServicesPageSettings({ ...servicesPageSettings, meta_description: e.target.value })}
                         placeholder="Explore TravelLuxx's premier private travel solutions. From luxury airport transfers and executive business travel to long-distance journeys across the UK."
-                        className="w-full border border-[#8c8f94] rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                        className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                       />
                     </div>
 
                     {/* Google Search Snippet Preview */}
                     <div className="bg-slate-50 p-3.5 rounded border border-slate-200 space-y-1">
-                      <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Google Snippet Preview</div>
+                      <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Google Snippet Preview</div>
                       <div className="text-xs text-[#202124] flex items-center gap-1.5 font-mono">
                         <span className="font-semibold text-emerald-800">travelluxx.co.uk</span>
                         <span className="text-slate-400">› services</span>
@@ -5475,7 +5619,7 @@ export default function AdminDashboard() {
                     {/* Title & Slug */}
                     <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-4">
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1.5 ">
                           Service Title <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -5499,7 +5643,7 @@ export default function AdminDashboard() {
 
                       {/* Permalink / Slug */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase tracking-wide">
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1 tracking-wide">
                           Permalink (URL Slug)
                         </label>
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#50575e] bg-slate-50 border border-[#c3c4c7] px-3 py-1.5 rounded-sm">
@@ -5516,7 +5660,7 @@ export default function AdminDashboard() {
 
                       {/* Excerpt / Short Description */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#1d2327] mb-1.5 uppercase tracking-wide">
+                        <label className="block text-sm font-semibold text-[#1d2327] mb-1.5 ">
                           Short Excerpt / Card Description
                         </label>
                         <textarea
@@ -5524,7 +5668,7 @@ export default function AdminDashboard() {
                           value={serviceForm.excerpt}
                           onChange={e => setServiceForm({ ...serviceForm, excerpt: e.target.value })}
                           placeholder="Brief 1-2 sentence overview displayed on the service card in /services catalog..."
-                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
+                          className="w-full border border-[#8c8f94] rounded-sm px-3 py-2 text-sm text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
                         />
                       </div>
                     </div>
@@ -5532,71 +5676,71 @@ export default function AdminDashboard() {
                     {/* Detail Page Hero Banner & CTA Controls */}
                     <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-4">
                       <div className="border-b border-[#f0f0f1] pb-2">
-                        <h3 className="text-xs font-bold text-[#1d2327] uppercase tracking-wider flex items-center gap-1.5">
+                        <h3 className="text-sm font-bold text-[#1d2327] uppercase tracking-wider flex items-center gap-1.5">
                           <Crown className="w-4 h-4 text-emerald-600" />
                           Detail Page Hero Banner &amp; CTAs
                         </h3>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 mt-0.5">
                           Configure the header badge and call-to-action buttons on this service's detail page (/services/:slug).
                         </p>
-                        <p className="text-[11px] text-[#646970] italic mt-0.5">
+                        <p className="text-xs text-[#646970] italic mt-0.5">
                           Leave empty to use the site-wide text from Site Content → Services (shown as grey placeholder text). This applies to every text field of this service.
                         </p>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Hero Badge / Pill Tag</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Hero Badge / Pill Tag</label>
                           <input
                             type="text"
                             value={serviceForm.heroBadge || ""}
                             onChange={e => setServiceForm({ ...serviceForm, heroBadge: e.target.value })}
                             placeholder={servicePh("heroBadge")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Primary Button (CTA 1) Text</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Primary Button (CTA 1) Text</label>
                           <input
                             type="text"
                             value={serviceForm.heroBtn1Text || ""}
                             onChange={e => setServiceForm({ ...serviceForm, heroBtn1Text: e.target.value })}
                             placeholder={servicePh("heroBtn1Text")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Primary Button (CTA 1) URL</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Primary Button (CTA 1) URL</label>
                           <input
                             type="text"
                             value={serviceForm.heroBtn1Url || ""}
                             onChange={e => setServiceForm({ ...serviceForm, heroBtn1Url: e.target.value })}
                             placeholder={servicePh("heroBtn1Url")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Secondary Button (CTA 2) Text</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Secondary Button (CTA 2) Text</label>
                           <input
                             type="text"
                             value={serviceForm.heroBtn2Text || ""}
                             onChange={e => setServiceForm({ ...serviceForm, heroBtn2Text: e.target.value })}
                             placeholder={servicePh("heroBtn2Text")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Secondary Button (CTA 2) URL</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Secondary Button (CTA 2) URL</label>
                           <input
                             type="text"
                             value={serviceForm.heroBtn2Url || ""}
                             onChange={e => setServiceForm({ ...serviceForm, heroBtn2Url: e.target.value })}
                             placeholder="Leave empty for direct WhatsApp chat link"
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
                       </div>
@@ -5607,7 +5751,7 @@ export default function AdminDashboard() {
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <h3 className="text-xs font-bold text-[#1d2327] uppercase tracking-wider">
+                          <h3 className="text-sm font-bold text-[#1d2327] uppercase tracking-wider">
                             Key Highlights Box (Section Below Image)
                           </h3>
                         </div>
@@ -5626,23 +5770,23 @@ export default function AdminDashboard() {
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Highlights Badge / Tag</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">Highlights Badge / Tag</label>
                               <input
                                 type="text"
                                 value={serviceForm.highlightsBadge || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, highlightsBadge: e.target.value })}
                                 placeholder={servicePh("highlightsBadge")}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Highlights Title</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">Highlights Title</label>
                               <input
                                 type="text"
                                 value={serviceForm.highlightsTitle || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, highlightsTitle: e.target.value })}
                                 placeholder={servicePh("highlightsTitle")}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                               />
                             </div>
                           </div>
@@ -5665,7 +5809,7 @@ export default function AdminDashboard() {
                                 }
                               }}
                               placeholder="e.g. Complimentary 60 mins wait time, Flight monitoring in real time..."
-                              className="flex-1 border border-[#8c8f94] rounded-sm px-3 py-1.5 text-xs text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
+                              className="flex-1 border border-[#8c8f94] rounded-sm px-3 py-2 text-sm text-[#2c3338] focus:outline-none focus:border-[#2271b1]"
                             />
                             <button
                               type="button"
@@ -5718,10 +5862,10 @@ export default function AdminDashboard() {
                     <div className="bg-white border border-[#c3c4c7] rounded-sm p-5 shadow-sm space-y-3">
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                         <div>
-                          <label className="block text-xs font-semibold text-[#1d2327] uppercase tracking-wide">
+                          <label className="block text-sm font-semibold text-[#1d2327] ">
                             Full Page Content &amp; Details (/services/:slug)
                           </label>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-500 mt-0.5">
                             Use Headings (H2, H3), Paragraphs, and Bullet points. Headings will display prominently on the live site.
                           </p>
                         </div>
@@ -5742,7 +5886,7 @@ export default function AdminDashboard() {
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                         <div className="flex items-center gap-2">
                           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                          <h3 className="text-xs font-bold text-[#1d2327] uppercase tracking-wider">
+                          <h3 className="text-sm font-bold text-[#1d2327] uppercase tracking-wider">
                             Guarantee &amp; Instant Quote Banner (Under Content)
                           </h3>
                         </div>
@@ -5760,53 +5904,53 @@ export default function AdminDashboard() {
                       {serviceForm.guaranteeEnabled !== false && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Banner Badge</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Banner Badge</label>
                             <input
                               type="text"
                               value={serviceForm.guaranteeBadge || ""}
                               onChange={e => setServiceForm({ ...serviceForm, guaranteeBadge: e.target.value })}
                               placeholder={servicePh("guaranteeBadge")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Banner Title</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Banner Title</label>
                             <input
                               type="text"
                               value={serviceForm.guaranteeTitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, guaranteeTitle: e.target.value })}
                               placeholder={servicePh("guaranteeTitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Banner Subtitle / Description</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Banner Subtitle / Description</label>
                             <input
                               type="text"
                               value={serviceForm.guaranteeSubtitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, guaranteeSubtitle: e.target.value })}
                               placeholder={servicePh("guaranteeSubtitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Button Text</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Button Text</label>
                             <input
                               type="text"
                               value={serviceForm.guaranteeBtnText || ""}
                               onChange={e => setServiceForm({ ...serviceForm, guaranteeBtnText: e.target.value })}
                               placeholder={servicePh("guaranteeBtnText")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Button URL</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Button URL</label>
                             <input
                               type="text"
                               value={serviceForm.guaranteeBtnUrl || ""}
                               onChange={e => setServiceForm({ ...serviceForm, guaranteeBtnUrl: e.target.value })}
                               placeholder={servicePh("guaranteeBtnUrl")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                         </div>
@@ -5818,7 +5962,7 @@ export default function AdminDashboard() {
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <h3 className="text-xs font-bold text-[#1d2327] uppercase tracking-wider">
+                          <h3 className="text-sm font-bold text-[#1d2327] uppercase tracking-wider">
                             Why Choose Us Section (Dark Section)
                           </h3>
                         </div>
@@ -5836,33 +5980,33 @@ export default function AdminDashboard() {
                       {serviceForm.whyChooseEnabled !== false && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Badge / Tag</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Badge / Tag</label>
                             <input
                               type="text"
                               value={serviceForm.whyChooseBadge || ""}
                               onChange={e => setServiceForm({ ...serviceForm, whyChooseBadge: e.target.value })}
                               placeholder={servicePh("whyChooseBadge")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Heading Title</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Heading Title</label>
                             <input
                               type="text"
                               value={serviceForm.whyChooseTitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, whyChooseTitle: e.target.value })}
                               placeholder={servicePh("whyChooseTitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Subtitle / Description</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Subtitle / Description</label>
                             <input
                               type="text"
                               value={serviceForm.whyChooseSubtitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, whyChooseSubtitle: e.target.value })}
                               placeholder={servicePh("whyChooseSubtitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                         </div>
@@ -5872,7 +6016,7 @@ export default function AdminDashboard() {
                       {serviceForm.whyChooseEnabled !== false && (
                         <div className="space-y-3 pt-4 border-t border-[#f0f0f1] mt-4">
                           <div className="flex items-center justify-between">
-                            <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                            <label className="block text-sm font-bold text-[#1d2327] ">
                               Feature Cards ({Array.isArray(serviceForm.whyChooseItems) ? serviceForm.whyChooseItems.length : 0})
                             </label>
                             <button
@@ -5951,7 +6095,7 @@ export default function AdminDashboard() {
                                               list[idx] = temp;
                                               setServiceForm({ ...serviceForm, whyChooseItems: list });
                                             }}
-                                            className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                            className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                             title="Move Up"
                                           >
                                             ↑
@@ -5967,7 +6111,7 @@ export default function AdminDashboard() {
                                               list[idx] = temp;
                                               setServiceForm({ ...serviceForm, whyChooseItems: list });
                                             }}
-                                            className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                            className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                             title="Move Down"
                                           >
                                             ↓
@@ -5976,6 +6120,7 @@ export default function AdminDashboard() {
                                         <button
                                           type="button"
                                           onClick={() => {
+                                            if (!window.confirm("Delete this item?")) return;
                                             const list = serviceForm.whyChooseItems.filter((_: any, i: number) => i !== idx);
                                             setServiceForm({ ...serviceForm, whyChooseItems: list });
                                           }}
@@ -5989,7 +6134,7 @@ export default function AdminDashboard() {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                       <div>
-                                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
+                                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">Icon</label>
                                         <select
                                           value={item.icon || "ShieldCheck"}
                                           onChange={e => {
@@ -5997,7 +6142,7 @@ export default function AdminDashboard() {
                                             list[idx].icon = e.target.value;
                                             setServiceForm({ ...serviceForm, whyChooseItems: list });
                                           }}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                         >
                                           {AVAILABLE_SERVICE_ICONS.map(ic => (
                                             <option key={ic} value={ic}>{ic}</option>
@@ -6006,7 +6151,7 @@ export default function AdminDashboard() {
                                       </div>
 
                                       <div className="sm:col-span-2">
-                                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Feature Title</label>
+                                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">Feature Title</label>
                                         <input
                                           type="text"
                                           value={item.title || ""}
@@ -6016,13 +6161,13 @@ export default function AdminDashboard() {
                                             setServiceForm({ ...serviceForm, whyChooseItems: list });
                                           }}
                                           placeholder="e.g. Professional & Experienced Drivers"
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                         />
                                       </div>
                                     </div>
 
                                     <div>
-                                      <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Feature Description</label>
+                                      <label className="block text-sm font-semibold text-[#1d2327] mb-1">Feature Description</label>
                                       <textarea
                                         rows={2}
                                         value={item.description || ""}
@@ -6032,7 +6177,7 @@ export default function AdminDashboard() {
                                           setServiceForm({ ...serviceForm, whyChooseItems: list });
                                         }}
                                         placeholder="Brief description of this benefit..."
-                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                       />
                                     </div>
                                   </div>
@@ -6049,7 +6194,7 @@ export default function AdminDashboard() {
                       <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
                         <div className="flex items-center gap-2">
                           <Compass className="w-4 h-4 text-emerald-600" />
-                          <h3 className="text-xs font-bold text-[#1d2327] uppercase tracking-wider">
+                          <h3 className="text-sm font-bold text-[#1d2327] uppercase tracking-wider">
                             How It Works Section (4-Step Process)
                           </h3>
                         </div>
@@ -6067,33 +6212,33 @@ export default function AdminDashboard() {
                       {serviceForm.howItWorksEnabled !== false && (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Badge / Tag</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Badge / Tag</label>
                             <input
                               type="text"
                               value={serviceForm.howItWorksBadge || ""}
                               onChange={e => setServiceForm({ ...serviceForm, howItWorksBadge: e.target.value })}
                               placeholder={servicePh("howItWorksBadge")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Heading Title</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Heading Title</label>
                             <input
                               type="text"
                               value={serviceForm.howItWorksTitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, howItWorksTitle: e.target.value })}
                               placeholder={servicePh("howItWorksTitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                           <div className="sm:col-span-2">
-                            <label className="block text-[11px] font-semibold text-[#646970] mb-1 uppercase">Subtitle / Description</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Subtitle / Description</label>
                             <input
                               type="text"
                               value={serviceForm.howItWorksSubtitle || ""}
                               onChange={e => setServiceForm({ ...serviceForm, howItWorksSubtitle: e.target.value })}
                               placeholder={servicePh("howItWorksSubtitle")}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
                         </div>
@@ -6103,7 +6248,7 @@ export default function AdminDashboard() {
                       {serviceForm.howItWorksEnabled !== false && (
                         <div className="space-y-3 pt-4 border-t border-[#f0f0f1] mt-4">
                           <div className="flex items-center justify-between">
-                            <label className="block text-xs font-bold text-[#1d2327] uppercase tracking-wide">
+                            <label className="block text-sm font-bold text-[#1d2327] ">
                               Process Steps ({Array.isArray(serviceForm.howItWorksSteps) ? serviceForm.howItWorksSteps.length : 0})
                             </label>
                             <button
@@ -6180,7 +6325,7 @@ export default function AdminDashboard() {
                                               list[idx] = temp;
                                               setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                             }}
-                                            className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                            className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                             title="Move Up"
                                           >
                                             ↑
@@ -6196,7 +6341,7 @@ export default function AdminDashboard() {
                                               list[idx] = temp;
                                               setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                             }}
-                                            className="text-slate-600 hover:text-slate-900 p-1 text-[11px] font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
+                                            className="text-slate-600 hover:text-slate-900 p-1 text-xs font-semibold border border-slate-300 rounded px-1.5 bg-white shadow-xs"
                                             title="Move Down"
                                           >
                                             ↓
@@ -6205,6 +6350,7 @@ export default function AdminDashboard() {
                                         <button
                                           type="button"
                                           onClick={() => {
+                                            if (!window.confirm("Delete this step?")) return;
                                             const list = serviceForm.howItWorksSteps.filter((_: any, i: number) => i !== idx);
                                             setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                           }}
@@ -6218,7 +6364,7 @@ export default function AdminDashboard() {
 
                                     <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                       <div>
-                                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Number</label>
+                                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Number</label>
                                         <input
                                           type="text"
                                           value={step.number || ""}
@@ -6228,11 +6374,11 @@ export default function AdminDashboard() {
                                             setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                           }}
                                           placeholder="e.g. 01"
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                         />
                                       </div>
                                       <div>
-                                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Icon</label>
+                                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">Icon</label>
                                         <select
                                           value={step.icon || "CalendarDays"}
                                           onChange={e => {
@@ -6240,7 +6386,7 @@ export default function AdminDashboard() {
                                             list[idx].icon = e.target.value;
                                             setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                           }}
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                         >
                                           {AVAILABLE_SERVICE_ICONS.map(ic => (
                                             <option key={ic} value={ic}>{ic}</option>
@@ -6249,7 +6395,7 @@ export default function AdminDashboard() {
                                       </div>
 
                                       <div className="sm:col-span-2">
-                                        <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Title</label>
+                                        <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Title</label>
                                         <input
                                           type="text"
                                           value={step.title || ""}
@@ -6259,13 +6405,13 @@ export default function AdminDashboard() {
                                             setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                           }}
                                           placeholder="e.g. Book Your Journey"
-                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                          className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                         />
                                       </div>
                                     </div>
 
                                     <div>
-                                      <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Step Description</label>
+                                      <label className="block text-sm font-semibold text-[#1d2327] mb-1">Step Description</label>
                                       <textarea
                                         rows={2}
                                         value={step.description || ""}
@@ -6275,7 +6421,7 @@ export default function AdminDashboard() {
                                           setServiceForm({ ...serviceForm, howItWorksSteps: list });
                                         }}
                                         placeholder="Brief description of this step..."
-                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                        className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                                       />
                                     </div>
                                   </div>
@@ -6312,7 +6458,7 @@ export default function AdminDashboard() {
                               const updatedFaqs = [...(serviceForm.faqs || []), { question: "", answer: "" }];
                               setServiceForm({ ...serviceForm, faqs: updatedFaqs });
                             }}
-                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded-sm text-[10px] font-semibold transition flex items-center gap-1"
+                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded-sm text-xs font-semibold transition flex items-center gap-1"
                           >
                             <Plus className="w-3 h-3" />
                             Add Service FAQ
@@ -6323,33 +6469,33 @@ export default function AdminDashboard() {
                         <div className="p-4 space-y-4">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-3 border-b border-slate-200">
                             <div>
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">FAQ Section Badge</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">FAQ Section Badge</label>
                               <input
                                 type="text"
                                 value={serviceForm.faqBadge || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, faqBadge: e.target.value })}
                                 placeholder={servicePh("faqBadge")}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                               />
                             </div>
                             <div>
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">FAQ Section Title</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">FAQ Section Title</label>
                               <input
                                 type="text"
                                 value={serviceForm.faqTitle || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, faqTitle: e.target.value })}
                                 placeholder={servicePh("faqTitle")}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                               />
                             </div>
                             <div className="sm:col-span-2">
-                              <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">FAQ Section Subtitle</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">FAQ Section Subtitle</label>
                               <input
                                 type="text"
                                 value={serviceForm.faqSubtitle || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, faqSubtitle: e.target.value })}
                                 placeholder={servicePh("faqSubtitle")}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                               />
                             </div>
                           </div>
@@ -6364,6 +6510,7 @@ export default function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => {
+                                    if (!window.confirm("Delete this question and answer?")) return;
                                     const updatedFaqs = (serviceForm.faqs || []).filter((_: any, i: number) => i !== idx);
                                     setServiceForm({ ...serviceForm, faqs: updatedFaqs });
                                   }}
@@ -6373,7 +6520,7 @@ export default function AdminDashboard() {
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Question #{idx + 1}</label>
+                                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">Question #{idx + 1}</label>
                                   <input
                                     type="text"
                                     value={faq.question}
@@ -6383,11 +6530,11 @@ export default function AdminDashboard() {
                                       setServiceForm({ ...serviceForm, faqs: updatedFaqs });
                                     }}
                                     placeholder="Enter Question..."
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Answer</label>
+                                  <label className="block text-sm font-semibold text-[#1d2327] mb-1">Answer</label>
                                   <textarea
                                     rows={2}
                                     value={faq.answer}
@@ -6397,7 +6544,7 @@ export default function AdminDashboard() {
                                       setServiceForm({ ...serviceForm, faqs: updatedFaqs });
                                     }}
                                     placeholder="Enter Answer..."
-                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-2 py-1 text-xs focus:outline-none focus:border-[#2271b1] text-black"
+                                    className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] text-black"
                                   />
                                 </div>
                               </div>
@@ -6453,7 +6600,7 @@ export default function AdminDashboard() {
                           <select
                             value={serviceForm.published ? "published" : "draft"}
                             onChange={e => setServiceForm({ ...serviceForm, published: e.target.value === "published" })}
-                            className="border border-[#8c8f94] rounded px-2 py-1 text-xs"
+                            className="border border-[#8c8f94] rounded px-3 py-2 text-sm"
                           >
                             <option value="published">Published</option>
                             <option value="draft">Draft</option>
@@ -6466,7 +6613,7 @@ export default function AdminDashboard() {
                             type="number"
                             value={serviceForm.order}
                             onChange={e => setServiceForm({ ...serviceForm, order: Number(e.target.value) })}
-                            className="w-16 border border-[#8c8f94] rounded px-2 py-1 text-xs text-right"
+                            className="w-16 border border-[#8c8f94] rounded px-3 py-2 text-sm text-right"
                           />
                         </div>
 
@@ -6477,7 +6624,7 @@ export default function AdminDashboard() {
                             value={serviceForm.priceText}
                             onChange={e => setServiceForm({ ...serviceForm, priceText: e.target.value })}
                             placeholder="From £45"
-                            className="w-24 border border-[#8c8f94] rounded px-2 py-1 text-xs text-right"
+                            className="w-24 border border-[#8c8f94] rounded px-3 py-2 text-sm text-right"
                           />
                         </div>
 
@@ -6512,70 +6659,70 @@ export default function AdminDashboard() {
                         <span>Sticky Sidebar Booking Card</span>
                       </div>
                       <div className="p-4 space-y-3.5 text-xs">
-                        <p className="text-[11px] text-[#646970] italic">Leave empty to use the site-wide text from Site Content → Services.</p>
+                        <p className="text-xs text-[#646970] italic">Leave empty to use the site-wide text from Site Content → Services.</p>
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Sidebar Badge</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Sidebar Badge</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarBadge || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarBadge: e.target.value })}
                             placeholder={servicePh("sidebarBadge")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Sidebar Title</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Sidebar Title</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarTitle || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarTitle: e.target.value })}
                             placeholder={servicePh("sidebarTitle")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Primary Button (CTA 1) Text</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Primary Button (CTA 1) Text</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarBtn1Text || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarBtn1Text: e.target.value })}
                             placeholder={servicePh("sidebarBtn1Text")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Primary Button (CTA 1) URL</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Primary Button (CTA 1) URL</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarBtn1Url || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarBtn1Url: e.target.value })}
                             placeholder={servicePh("sidebarBtn1Url")}
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Call Button (CTA 2) Text</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Call Button (CTA 2) Text</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarBtn2Text || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarBtn2Text: e.target.value })}
                             placeholder="Call +441217140876 (leave empty for default)"
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#646970] mb-1 uppercase">Call Button (CTA 2) URL / Tel</label>
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">Call Button (CTA 2) URL / Tel</label>
                           <input
                             type="text"
                             value={serviceForm.sidebarBtn2Url || ""}
                             onChange={e => setServiceForm({ ...serviceForm, sidebarBtn2Url: e.target.value })}
                             placeholder="tel:+441217140876"
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
@@ -6593,7 +6740,7 @@ export default function AdminDashboard() {
 
                         {/* Sidebar Perks Manager */}
                         <div className="pt-3 border-t border-[#f0f0f1] space-y-2">
-                          <label className="block text-[10px] font-semibold text-[#646970] uppercase">
+                          <label className="block text-xs font-semibold text-[#646970] uppercase">
                             Sidebar Perks / Checkmarks
                           </label>
                           <div className="flex gap-1.5">
@@ -6614,7 +6761,7 @@ export default function AdminDashboard() {
                                 }
                               }}
                               placeholder="e.g. Free Wi-Fi on board..."
-                              className="flex-1 border border-[#8c8f94] rounded-sm px-2 py-1 text-xs text-black focus:outline-none focus:border-[#2271b1]"
+                              className="flex-1 border border-[#8c8f94] rounded-sm px-3 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                             <button
                               type="button"
@@ -6634,13 +6781,13 @@ export default function AdminDashboard() {
                           </div>
 
                           {(serviceForm.sidebarPerks || []).length === 0 && (
-                            <p className="text-[11px] text-[#646970] italic">
+                            <p className="text-xs text-[#646970] italic">
                               No own list: the site-wide list from Site Content → Services is used ({contentLines(settings, "service_detail_sidebar_perks").length} items).
                             </p>
                           )}
                           <div className="space-y-1.5 pt-1 max-h-48 overflow-y-auto">
                             {(serviceForm.sidebarPerks || []).map((perk: string, pIdx: number) => (
-                              <div key={pIdx} className="flex items-center justify-between bg-slate-50 border border-slate-200 px-2.5 py-1 rounded text-[11px] text-slate-800">
+                              <div key={pIdx} className="flex items-center justify-between bg-slate-50 border border-slate-200 px-2.5 py-1 rounded text-xs text-slate-800">
                                 <span className="truncate pr-2">{perk}</span>
                                 <button
                                   type="button"
@@ -6668,7 +6815,7 @@ export default function AdminDashboard() {
                         <span className="text-[#2271b1] font-bold">{serviceForm.icon}</span>
                       </div>
                       <div className="p-4 space-y-3">
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-xs text-slate-500">
                           Select the icon displayed on the service card and detail banner:
                         </p>
                         <div className="grid grid-cols-4 gap-2">
@@ -6692,7 +6839,7 @@ export default function AdminDashboard() {
                                 title={iconName}
                               >
                                 <SvcIcon className="w-5 h-5" />
-                                <span className="text-[9px] font-semibold truncate w-full text-center">
+                                <span className="text-xs font-semibold truncate w-full text-center">
                                   {iconName}
                                 </span>
                               </button>
@@ -6714,12 +6861,12 @@ export default function AdminDashboard() {
                               <img src={serviceForm.image} alt={serviceForm.imageAlt || "Featured"} className="w-full h-full object-cover" />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
+                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">Image Alt Text (SEO)</label>
                               <input
                                 type="text"
                                 value={serviceForm.imageAlt || ""}
                                 onChange={e => setServiceForm({ ...serviceForm, imageAlt: e.target.value })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1 text-xs focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                                 placeholder="e.g. Mercedes S-Class executive airport transfer London"
                               />
                             </div>
@@ -6830,7 +6977,7 @@ export default function AdminDashboard() {
                         placeholder="Search services..."
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
-                        className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs outline-none focus:border-[#2271b1] w-48"
+                        className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm outline-none focus:border-[#2271b1] w-48"
                       />
                     </div>
                   </div>
@@ -6839,7 +6986,7 @@ export default function AdminDashboard() {
                   <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden">
                     <div className="overflow-x-auto w-full">
                       <table className="w-full text-xs min-w-[750px]">
-                      <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-[10px] tracking-wide border-b border-[#c3c4c7]">
+                      <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-xs tracking-wide border-b border-[#c3c4c7]">
                         <tr>
                           <th className="py-2.5 px-3 text-left w-14">Image</th>
                           <th className="py-2.5 px-3 text-left">Service Title</th>
@@ -6856,7 +7003,7 @@ export default function AdminDashboard() {
                         {services.length === 0 ? (
                           <tr>
                             <td colSpan={9} className="text-center py-10 text-slate-500">
-                              No services found. Click "Add New Service" to create one.
+                              You have no services yet. Click the blue "Add New Service" button at the top to create your first one.
                             </td>
                           </tr>
                         ) : (
@@ -6886,13 +7033,13 @@ export default function AdminDashboard() {
                                         {svc.title}
                                       </span>
                                     </div>
-                                    <div className="hidden group-hover:flex items-center gap-1.5 text-[11px] text-[#555] pt-0.5">
+                                    <div className="flex items-center gap-1.5 text-xs text-[#555] pt-0.5 opacity-70 group-hover:opacity-100">
                                       <button onClick={() => openEditService(svc)} className="text-[#2271b1] hover:underline">
                                         Edit
                                       </button>
                                       <span className="text-[#ddd]">|</span>
                                       <button onClick={() => toggleServiceStatus(svc)} className="text-slate-600 hover:underline">
-                                        {svc.published !== false ? "Draft" : "Publish"}
+                                        {svc.published !== false ? "Hide (make draft)" : "Publish"}
                                       </button>
                                       <span className="text-[#ddd]">|</span>
                                       <button onClick={() => deleteService(svc.id)} className="text-red-600 hover:underline">
@@ -6919,7 +7066,7 @@ export default function AdminDashboard() {
 
                                   {/* Highlights Count */}
                                   <td className="py-2 px-3 text-center">
-                                    <span className="bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded-full text-[10px]">
+                                    <span className="bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded-full text-xs">
                                       {Array.isArray(svc.features) ? svc.features.length : 0} items
                                     </span>
                                   </td>
@@ -6939,11 +7086,12 @@ export default function AdminDashboard() {
                                     <button
                                       type="button"
                                       onClick={() => toggleServiceStatus(svc)}
-                                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition ${
+                                      className={`px-2 py-0.5 rounded-full text-xs font-bold transition ${
                                         svc.published !== false
                                           ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                                       }`}
+                                      title={svc.published !== false ? "Live on the website. Click to hide it (draft)." : "Hidden from the website. Click to publish it."}
                                     >
                                       {svc.published !== false ? "Published" : "Draft"}
                                     </button>
@@ -6970,8 +7118,8 @@ export default function AdminDashboard() {
                                       </a>
                                       <button
                                         onClick={() => deleteService(svc.id)}
-                                        className="p-1 text-slate-500 hover:text-red-600 transition"
-                                        title="Delete Service"
+                                        className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition"
+                                        title="Delete this service"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
@@ -6994,24 +7142,28 @@ export default function AdminDashboard() {
           {activeTab === "inquiries" && (
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-                  <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327]">Contact Inquiries</h1>
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327]">Customer Inquiries</h1>
+                  <p className="text-sm text-[#646970] mt-1">Messages people send you through the contact form on your website. Click "Read message" to see it in full, then reply by email or phone.</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-[#646970] text-sm whitespace-nowrap">{inquiries.length} message{inquiries.length === 1 ? "" : "s"}</span>
                   {selectedInquiryIds.length > 0 && (
                     <button
                       type="button"
                       onClick={deleteSelectedInquiries}
-                      className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-3 py-1.5 rounded text-xs font-semibold transition"
+                      className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-3 py-2 rounded text-sm font-semibold transition cursor-pointer"
                     >
-                      Delete Selected ({selectedInquiryIds.length})
+                      Delete {selectedInquiryIds.length} selected
                     </button>
                   )}
                 </div>
-                <span className="text-[#646970] text-xs">{inquiries.length} total inquiries</span>
               </div>
               <div className="bg-white border border-[#c3c4c7] rounded shadow-sm overflow-hidden">
+                <p className="lg:hidden px-3 py-2 text-xs text-[#646970] bg-[#f6f7f7] border-b border-[#dcdcde]">Swipe the table sideways to see every column →</p>
                 <div className="overflow-x-auto w-full">
-                  <table className="w-full text-xs min-w-[700px]">
-                  <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-[10px] tracking-wide border-b border-[#c3c4c7]">
+                  <table className="w-full text-sm min-w-[760px]">
+                  <thead className="bg-[#f0f0f1] text-[#646970] font-semibold uppercase text-xs tracking-wide border-b border-[#c3c4c7]">
                     <tr>
                       <th className="py-3 px-4 text-left w-10">
                         <input
@@ -7027,18 +7179,21 @@ export default function AdminDashboard() {
                           className="rounded-sm border-[#c3c4c7]"
                         />
                       </th>
-                      <th className="py-3 px-4 text-left">Sender Details</th>
+                      <th className="py-3 px-4 text-left">From</th>
                       <th className="py-3 px-4 text-left">Message</th>
-                      <th className="py-3 px-4 text-left">Type / Subject</th>
-                      <th className="py-3 px-4 text-left">Date</th>
+                      <th className="py-3 px-4 text-left">Subject</th>
+                      <th className="py-3 px-4 text-left">Received</th>
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#f0f0f1]">
                     {inquiriesLoading ? (
-                      <tr><td colSpan={7} className="text-center py-10 text-[#646970] font-semibold">⚙ Loading Inquiries...</td></tr>
+                      <tr><td colSpan={7} className="text-center py-10 text-[#646970] font-semibold">Loading messages...</td></tr>
                     ) : inquiries.length === 0 ? (
-                      <tr><td colSpan={7} className="text-center py-10 text-[#646970]">No contact inquiries found.</td></tr>
+                      <tr><td colSpan={7} className="text-center py-12 px-4">
+                        <div className="text-base font-semibold text-[#1d2327]">No messages yet</div>
+                        <div className="text-sm text-[#646970] mt-1">When someone fills in the contact form on your website, their message will appear here.</div>
+                      </td></tr>
                     ) : inquiries.map(i => (
                       <tr key={i.id} className={`hover:bg-[#f9f9f9] transition ${selectedInquiryIds.includes(i.id) ? "bg-[#f4f8fa]" : ""}`}>
                         <td className="py-3 px-4 text-left">
@@ -7057,26 +7212,28 @@ export default function AdminDashboard() {
                         </td>
                         <td className="py-3 px-4">
                           <div className="font-semibold text-[#1d2327]">{i.name}</div>
-                          <div className="text-[#646970] font-mono">{i.email}</div>
-                          {i.phone && <div className="text-[#646970]">{i.phone}</div>}
+                          {i.email ? (
+                            <a href={`mailto:${i.email}`} className="block text-[#2271b1] hover:underline break-all text-xs">{i.email}</a>
+                          ) : null}
+                          {i.phone && <a href={`tel:${i.phone}`} className="block text-[#646970] hover:text-[#2271b1] text-xs">{i.phone}</a>}
                         </td>
                         <td className="py-3 px-4 max-w-[280px]">
-                          <p className="whitespace-pre-line text-[#1d2327]">{i.message}</p>
+                          <p className="whitespace-pre-line text-[#1d2327] line-clamp-3">{i.message}</p>
                         </td>
                         <td className="py-3 px-4">
-                          <span className="text-[#2271b1] font-semibold">{i.type || "General Inquiry"}</span>
+                          <span className="inline-block px-2 py-0.5 rounded bg-[#f0f6fc] text-[#2271b1] text-xs font-semibold">{i.type || "General Inquiry"}</span>
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap text-[#646970]">
                           {i.createdAt ? new Date(i.createdAt).toLocaleDateString("en-GB") : "N/A"}<br />
                           {i.createdAt ? new Date(i.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}
                         </td>
-                        <td className="py-3 px-4 text-right space-x-1.5">
+                        <td className="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
                           <button onClick={() => setSelectedInquiry(i)}
-                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-2.5 py-1 rounded text-[10px] font-semibold transition">
-                            View
+                            className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded text-xs font-semibold transition cursor-pointer">
+                            Read message
                           </button>
                           <button onClick={() => deleteInquiry(i.id)}
-                            className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-2.5 py-1 rounded text-[10px] font-semibold transition">
+                            className="border border-[#d63638] text-[#d63638] hover:bg-[#d63638] hover:text-white px-3 py-1.5 rounded text-xs font-semibold transition cursor-pointer">
                             Delete
                           </button>
                         </td>
@@ -7092,38 +7249,40 @@ export default function AdminDashboard() {
           {/* ─── MEDIA ──────────────────────────────────────────── */}
           {activeTab === "media" && (
             <div className="space-y-4">
-              <div className="flex items-baseline gap-4 mb-2">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-1">
                 <h1 className="text-2xl font-semibold text-[#23282d] font-serif">Media Library</h1>
                 <button onClick={() => fileInputRef.current?.click()}
-                  className="border border-[#2271b1] text-[#2271b1] hover:bg-[#f0f6fa] hover:text-[#0a4b78] px-2.5 py-1 rounded text-xs font-semibold transition bg-white shadow-sm">
-                  Add New
+                  className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3.5 py-2 rounded text-sm font-semibold transition shadow-sm flex items-center gap-1.5">
+                  <Upload className="w-4 h-4" /> Upload images
                 </button>
                 <input ref={fileInputRef} type="file" multiple accept="image/*" className="hidden"
                   onChange={e => handleFileUpload(e.target.files)} />
               </div>
 
+              <p className="text-sm text-[#646970] -mt-2">All pictures uploaded to your website. Upload new ones here, then click a picture to see its details, copy its link or delete it.</p>
+
               {/* WordPress style filters and View Switcher */}
-              <div className="flex flex-col sm:flex-row gap-2 sm:items-center justify-between bg-transparent py-1 text-xs">
+              <div className="flex flex-col sm:flex-row gap-2 sm:items-center justify-between bg-transparent py-1 text-sm">
                 <div className="flex flex-wrap gap-2 items-center">
                   {/* Grid view icon */}
-                  <button onClick={() => setMediaViewMode("grid")} className={`p-1.5 border rounded-sm ${mediaViewMode === "grid" ? "bg-[#e0e0e0] border-[#8c8f94]" : "bg-white border-[#c3c4c7]"} hover:bg-slate-50 transition`}>
-                    <svg className="w-3.5 h-3.5 text-[#2c3338]" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
+                  <button onClick={() => setMediaViewMode("grid")} title="Show as picture grid" aria-label="Grid view" className={`p-1.5 border rounded-sm ${mediaViewMode === "grid" ? "bg-[#e0e0e0] border-[#8c8f94]" : "bg-white border-[#c3c4c7]"} hover:bg-slate-50 transition`}>
+                    <svg className="w-4 h-4 text-[#2c3338]" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/></svg>
                   </button>
                   {/* List view icon */}
-                  <button onClick={() => setMediaViewMode("list")} className={`p-1.5 border rounded-sm ${mediaViewMode === "list" ? "bg-[#e0e0e0] border-[#8c8f94]" : "bg-white border-[#c3c4c7]"} hover:bg-slate-50 transition`}>
-                    <svg className="w-3.5 h-3.5 text-[#2c3338]" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 6h16v2H4zm0 6h16v2H4z"/></svg>
+                  <button onClick={() => setMediaViewMode("list")} title="Show as list with links" aria-label="List view" className={`p-1.5 border rounded-sm ${mediaViewMode === "list" ? "bg-[#e0e0e0] border-[#8c8f94]" : "bg-white border-[#c3c4c7]"} hover:bg-slate-50 transition`}>
+                    <svg className="w-4 h-4 text-[#2c3338]" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 6h16v2H4zm0 6h16v2H4z"/></svg>
                   </button>
 
-                  <select className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs text-[#2c3338] outline-none">
+                  <select className="border border-[#8c8f94] bg-white rounded px-2.5 py-1.5 text-sm text-[#2c3338] outline-none">
                     <option>All media items</option>
                   </select>
-                  <select className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs text-[#2c3338] outline-none">
+                  <select className="border border-[#8c8f94] bg-white rounded px-2.5 py-1.5 text-sm text-[#2c3338] outline-none">
                     <option>All dates</option>
                   </select>
                 </div>
                 <div>
-                  <input type="text" placeholder="Search media items" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-                    className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs outline-none focus:border-[#2271b1] w-full sm:w-auto" />
+                  <input type="text" placeholder="Search by file name" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                    className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm outline-none focus:border-[#2271b1] w-full sm:w-auto" />
                 </div>
               </div>
 
@@ -7134,8 +7293,9 @@ export default function AdminDashboard() {
                 onDrop={e => { e.preventDefault(); handleFileUpload(e.dataTransfer.files); }}
                 onDragOver={e => e.preventDefault()}
               >
-                <Upload className="w-8 h-8 mx-auto mb-2 text-[#8c8f94]" />
-                <p className="text-[#646970] font-medium text-xs">{uploading ? "Uploading files..." : "Drag & drop images here to upload, or click to browse"}</p>
+                <Upload className="w-8 h-8 mx-auto mb-2 text-[#2271b1]" />
+                <p className="text-[#1d2327] font-semibold text-sm">{uploading ? "Uploading files..." : "Drag & drop pictures here, or click to choose them from your computer"}</p>
+                {!uploading && <p className="text-[#646970] text-xs mt-1">JPG, PNG or WebP. You can choose several at once.</p>}
               </div>
 
               {media.length > 0 ? (
@@ -7149,14 +7309,14 @@ export default function AdminDashboard() {
                         setMediaAltText("");
                         setMediaCaption("");
                         setMediaDescription("");
-                      }} className="aspect-square bg-slate-50 border border-[#c3c4c7] hover:border-[#2271b1] cursor-pointer relative overflow-hidden group shadow-sm">
+                      }} title={`${url.split("/").pop() || ""} (click for details, copy link or delete)`} className="aspect-square bg-slate-50 border border-[#c3c4c7] hover:border-[#2271b1] cursor-pointer relative overflow-hidden group shadow-sm">
                         <img src={url} alt={`media-${i}`} className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold">Details</div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden text-xs">
+                  <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-hidden text-sm">
                     <div className="overflow-x-auto w-full">
                       <table className="w-full text-left border-collapse min-w-[500px]">
                       <thead className="bg-[#f6f7f7] border-b border-[#c3c4c7] text-[#2c3338] font-semibold">
@@ -7177,23 +7337,22 @@ export default function AdminDashboard() {
                               </td>
                               <td className="py-2 px-3">
                                 <div className="font-semibold text-[#2c3338]">{filename}</div>
-                                <div className="font-mono text-[#2271b1] text-[10px] select-all">{window.location.origin + url}</div>
+                                <div className="font-mono text-[#2271b1] text-xs select-all">{window.location.origin + url}</div>
                               </td>
                               <td className="py-2 px-3 text-[#646970]">Uploaded</td>
-                              <td className="py-2 px-3 text-right space-x-2">
+                              <td className="py-2 px-3 text-right space-x-2 whitespace-nowrap">
                                 <button
                                   onClick={() => {
                                     navigator.clipboard.writeText(window.location.origin + url);
-                                    alert("Image URL copied!");
+                                    showToast("Image link copied. Paste it wherever you need it.");
                                   }}
-                                  className="text-[#2271b1] hover:underline"
+                                  className="border border-[#2271b1] text-[#2271b1] hover:bg-[#f0f6fa] px-2.5 py-1 rounded text-xs font-semibold"
                                 >
-                                  Copy Link
+                                  Copy link
                                 </button>
-                                <span className="text-[#ddd]">|</span>
                                 <button
                                   onClick={() => deleteMedia(url)}
-                                  className="text-[#b32d2e] hover:underline"
+                                  className="border border-[#d63638] text-[#d63638] hover:bg-red-50 px-2.5 py-1 rounded text-xs font-semibold"
                                 >
                                   Delete
                                 </button>
@@ -7207,8 +7366,9 @@ export default function AdminDashboard() {
                   </div>
                 )
               ) : (
-                <div className="text-center py-10 bg-white border border-[#c3c4c7] rounded-sm text-slate-400 text-xs shadow-sm">
-                  No uploaded files found. Upload some images to display them here!
+                <div className="text-center py-10 bg-white border border-[#c3c4c7] rounded-sm text-[#646970] text-sm shadow-sm">
+                  <p className="font-semibold text-[#1d2327] mb-1">No pictures yet</p>
+                  Click "Upload images" above, or drag pictures into the box, to add your first one.
                 </div>
               )}
             </div>
@@ -7218,46 +7378,55 @@ export default function AdminDashboard() {
           {activeTab === "content" && <SiteContentEditor {...contentEditorProps} currentPath="/admin/content" />}
 
           {activeTab === "menus" && (
-            <div className="space-y-4 max-w-2xl">
-              <h1 className="text-2xl font-bold text-[#1d2327]">Menu Manager</h1>
-              <p className="text-[#646970] text-xs">Manage the navigation links shown in the website header. Reorder by using the arrows. Changes saved to database.</p>
+            <div className="space-y-4 max-w-4xl">
+              <h1 className="text-2xl font-bold text-[#1d2327]">Menus</h1>
+              <p className="text-[#646970] text-sm">The links in your website's top menu. Change the text or address of a link, use the arrows to change the order, and add dropdown items under a link. Nothing changes on the website until you click <strong>Save menu</strong> at the bottom.</p>
+              <div className="bg-white border border-[#c3c4c7] border-l-4 border-l-[#72aee6] px-3 py-2.5 text-sm text-[#2c3338] shadow-sm">
+                <strong>Footer too:</strong> the dropdown items under <strong>Services</strong> and <strong>Service Areas</strong> are also used for the link columns in the website footer. Add, rename or reorder them here to change the footer as well.
+              </div>
 
               {saveStatus && (
-                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded text-xs font-medium">{saveStatus}</div>
+                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded text-sm font-medium">{saveStatus}</div>
               )}
 
               <div className="bg-white border border-[#c3c4c7] rounded shadow-sm">
                 <div className="px-5 py-3 border-b border-[#f0f0f1]">
-                  <h3 className="font-semibold text-[#1d2327] text-sm">Header Navigation Items</h3>
+                  <h3 className="font-semibold text-[#1d2327] text-sm">Top menu links ({menuItems.length})</h3>
+                  <p className="text-xs text-[#646970] mt-0.5">Each row: the text visitors see, then the page it opens (e.g. /services or https://...).</p>
                 </div>
                 <div className="divide-y divide-[#f0f0f1]">
-                  {menuItems.map((item, idx) => {
+                  {menuItems.length === 0 && (
+                  <div className="p-6 text-center text-sm text-[#646970]">Your menu is empty. Add your first link in the box below, then click Save menu.</div>
+                )}
+                {menuItems.map((item, idx) => {
                     const children = Array.isArray(item.children) ? item.children : [];
                     const subState = newSubMenuItems[item.id] || { label: "", href: "", target: "_self" };
 
                     return (
                       <div key={item.id} className="p-4 space-y-3 bg-white hover:bg-slate-50/50 transition">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
                           <div className="flex flex-col gap-0.5">
                             <button
                               type="button"
                               onClick={() => moveMenuItem(idx, -1)}
                               disabled={idx === 0}
-                              className="p-0.5 hover:bg-[#f0f0f1] rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Move up" aria-label="Move up"
+                              className="p-1 hover:bg-[#f0f0f1] rounded disabled:opacity-30 disabled:cursor-not-allowed"
                             >
-                              <ChevronUp className="w-3.5 h-3.5 text-[#646970]" />
+                              <ChevronUp className="w-4 h-4 text-[#646970]" />
                             </button>
                             <button
                               type="button"
                               onClick={() => moveMenuItem(idx, 1)}
                               disabled={idx === menuItems.length - 1}
-                              className="p-0.5 hover:bg-[#f0f0f1] rounded disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Move down" aria-label="Move down"
+                              className="p-1 hover:bg-[#f0f0f1] rounded disabled:opacity-30 disabled:cursor-not-allowed"
                             >
-                              <ChevronDown className="w-3.5 h-3.5 text-[#646970]" />
+                              <ChevronDown className="w-4 h-4 text-[#646970]" />
                             </button>
                           </div>
 
-                          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <div className="flex-1 min-w-[200px] grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <input
                               type="text"
                               value={item.label}
@@ -7266,8 +7435,9 @@ export default function AdminDashboard() {
                                 updated[idx] = { ...updated[idx], label: e.target.value };
                                 setMenuItems(updated);
                               }}
-                              placeholder="Menu Label (e.g. Services)"
-                              className="border border-[#8c8f94] rounded px-2.5 py-1.5 text-sm font-semibold text-black focus:outline-none focus:border-[#2271b1]"
+                              placeholder="Link text (e.g. Services)"
+                              aria-label="Link text"
+                              className="border border-[#8c8f94] rounded px-2.5 py-2 text-sm font-semibold text-black focus:outline-none focus:border-[#2271b1]"
                             />
                             <input
                               type="text"
@@ -7277,8 +7447,9 @@ export default function AdminDashboard() {
                                 updated[idx] = { ...updated[idx], href: e.target.value };
                                 setMenuItems(updated);
                               }}
-                              placeholder="Link (e.g. /services or /#calculator)"
-                              className="border border-[#8c8f94] rounded px-2.5 py-1.5 text-sm text-black focus:outline-none focus:border-[#2271b1]"
+                              placeholder="Page address (e.g. /services)"
+                              aria-label="Page address"
+                              className="border border-[#8c8f94] rounded px-2.5 py-2 text-sm text-black focus:outline-none focus:border-[#2271b1]"
                             />
                           </div>
 
@@ -7289,7 +7460,8 @@ export default function AdminDashboard() {
                               updated[idx] = { ...updated[idx], target: e.target.value };
                               setMenuItems(updated);
                             }}
-                            className="border border-[#8c8f94] rounded px-2 py-1.5 text-xs focus:outline-none bg-white text-black"
+                            title="Open the link in the same browser tab or a new tab"
+                            className="border border-[#8c8f94] rounded px-2 py-2 text-sm focus:outline-none bg-white text-black"
                           >
                             <option value="_self">Same tab</option>
                             <option value="_blank">New tab</option>
@@ -7297,9 +7469,9 @@ export default function AdminDashboard() {
 
                           <button
                             type="button"
-                            onClick={() => removeMenuItem(item.id)}
-                            className="text-[#d63638] hover:text-[#b32d2e] p-1.5 transition"
-                            title="Delete Menu Item"
+                            onClick={() => { if (confirm(`Remove "${item.label || "this link"}"${children.length ? " and its dropdown items" : ""} from the menu? (Click Save menu afterwards to make it final.)`)) removeMenuItem(item.id); }}
+                            className="text-[#d63638] hover:text-[#b32d2e] hover:bg-red-50 rounded p-1.5 transition"
+                            title="Remove this link" aria-label="Remove this link"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -7307,11 +7479,11 @@ export default function AdminDashboard() {
 
                         {/* Sub-menu (Dropdown Items) Section */}
                         <div className="ml-7 pl-3 border-l-2 border-emerald-500/40 space-y-2 pt-1">
-                          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                          <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-slate-600">
                             <span className="flex items-center gap-1 text-emerald-800 font-bold">
-                              <span>↳</span> Dropdown Sub-menu Items ({children.length})
+                              <span>↳</span> Dropdown items under "{item.label || "this link"}" ({children.length})
                             </span>
-                            <span className="text-slate-400 font-normal">
+                            <span className="text-[#646970] font-normal">
                               Appears as a dropdown when hovering or clicking "{item.label || "Item"}"
                             </span>
                           </div>
@@ -7320,25 +7492,25 @@ export default function AdminDashboard() {
                           {children.length > 0 && (
                             <div className="space-y-1.5">
                               {children.map((child: any, cIdx: number) => (
-                                <div key={child.id || cIdx} className="flex items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded">
+                                <div key={child.id || cIdx} className="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 border border-slate-200 p-1.5 rounded">
                                   <div className="flex flex-col gap-0.5">
                                     <button
                                       type="button"
                                       onClick={() => moveSubMenuItem(idx, cIdx, -1)}
                                       disabled={cIdx === 0}
-                                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-20 text-slate-500"
+                                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-20 text-slate-600"
                                       title="Move Up"
                                     >
-                                      <ChevronUp className="w-3 h-3" />
+                                      <ChevronUp className="w-3.5 h-3.5" />
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => moveSubMenuItem(idx, cIdx, 1)}
                                       disabled={cIdx === children.length - 1}
-                                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-20 text-slate-500"
+                                      className="p-0.5 hover:bg-slate-200 rounded disabled:opacity-20 text-slate-600"
                                       title="Move Down"
                                     >
-                                      <ChevronDown className="w-3 h-3" />
+                                      <ChevronDown className="w-3.5 h-3.5" />
                                     </button>
                                   </div>
 
@@ -7346,22 +7518,22 @@ export default function AdminDashboard() {
                                     type="text"
                                     value={child.label || ""}
                                     onChange={e => updateSubMenuItem(idx, cIdx, { label: e.target.value })}
-                                    placeholder="Sub-item Label"
-                                    className="flex-1 border border-slate-300 rounded px-2 py-1 text-xs text-black bg-white focus:outline-none focus:border-emerald-600"
+                                    placeholder="Link text" aria-label="Dropdown link text"
+                                    className="flex-1 min-w-[140px] border border-slate-300 rounded px-2.5 py-2 text-sm text-black bg-white focus:outline-none focus:border-emerald-600"
                                   />
 
                                   <input
                                     type="text"
                                     value={child.href || ""}
                                     onChange={e => updateSubMenuItem(idx, cIdx, { href: e.target.value })}
-                                    placeholder="/services/airport-transfers"
-                                    className="flex-1 border border-slate-300 rounded px-2 py-1 text-xs text-black bg-white focus:outline-none focus:border-emerald-600"
+                                    placeholder="/services/airport-transfers" aria-label="Dropdown page address"
+                                    className="flex-1 min-w-[140px] border border-slate-300 rounded px-2.5 py-2 text-sm text-black bg-white focus:outline-none focus:border-emerald-600"
                                   />
 
                                   <select
                                     value={child.target || "_self"}
                                     onChange={e => updateSubMenuItem(idx, cIdx, { target: e.target.value })}
-                                    className="border border-slate-300 rounded px-1.5 py-1 text-[11px] bg-white text-black focus:outline-none"
+                                    className="border border-slate-300 rounded px-2 py-2 text-xs bg-white text-black focus:outline-none"
                                   >
                                     <option value="_self">Same tab</option>
                                     <option value="_blank">New tab</option>
@@ -7369,9 +7541,9 @@ export default function AdminDashboard() {
 
                                   <button
                                     type="button"
-                                    onClick={() => removeSubMenuItem(idx, child.id)}
-                                    className="text-red-500 hover:text-red-700 p-1"
-                                    title="Remove Sub-item"
+                                    onClick={() => { if (confirm(`Remove "${child.label || "this dropdown item"}"? (Click Save menu afterwards to make it final.)`)) removeSubMenuItem(idx, child.id); }}
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded p-1"
+                                    title="Remove this dropdown item" aria-label="Remove this dropdown item"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -7381,7 +7553,7 @@ export default function AdminDashboard() {
                           )}
 
                           {/* Add Sub-item inline form */}
-                          <div className="flex items-center gap-2 pt-1">
+                          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-1">
                             <input
                               type="text"
                               value={subState.label}
@@ -7389,8 +7561,8 @@ export default function AdminDashboard() {
                                 ...prev,
                                 [item.id]: { ...subState, label: e.target.value }
                               }))}
-                              placeholder="Submenu link label (e.g. Airport Transfers)"
-                              className="flex-1 border border-slate-300 rounded px-2 py-1 text-xs bg-white text-black focus:outline-none focus:border-emerald-600"
+                              placeholder="New dropdown link text (e.g. Airport Transfers)"
+                              className="flex-1 min-w-[140px] border border-slate-300 rounded px-2.5 py-2 text-sm bg-white text-black focus:outline-none focus:border-emerald-600"
                             />
                             <input
                               type="text"
@@ -7405,8 +7577,8 @@ export default function AdminDashboard() {
                                   addSubMenuItem(item.id, idx);
                                 }
                               }}
-                              placeholder="URL (e.g. /services/airport-transfers)"
-                              className="flex-1 border border-slate-300 rounded px-2 py-1 text-xs bg-white text-black focus:outline-none focus:border-emerald-600"
+                              placeholder="Page address (e.g. /services/airport-transfers)"
+                              className="flex-1 min-w-[140px] border border-slate-300 rounded px-2.5 py-2 text-sm bg-white text-black focus:outline-none focus:border-emerald-600"
                             />
                             <select
                               value={subState.target || "_self"}
@@ -7414,7 +7586,7 @@ export default function AdminDashboard() {
                                 ...prev,
                                 [item.id]: { ...subState, target: e.target.value }
                               }))}
-                              className="border border-slate-300 rounded px-1.5 py-1 text-[11px] bg-white text-black focus:outline-none"
+                              className="border border-slate-300 rounded px-2 py-2 text-xs bg-white text-black focus:outline-none"
                             >
                               <option value="_self">Same tab</option>
                               <option value="_blank">New tab</option>
@@ -7422,9 +7594,9 @@ export default function AdminDashboard() {
                             <button
                               type="button"
                               onClick={() => addSubMenuItem(item.id, idx)}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold flex items-center gap-1 transition shrink-0"
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded text-xs font-semibold flex items-center gap-1 transition shrink-0"
                             >
-                              <Plus className="w-3 h-3" /> Add Dropdown Item
+                              <Plus className="w-3.5 h-3.5" /> Add to dropdown
                             </button>
                           </div>
                         </div>
@@ -7434,27 +7606,33 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Add new item */}
-                <div className="px-5 py-3 border-t border-[#f0f0f1] bg-[#f9f9f9]">
-                  <div className="flex items-center gap-3">
+                <div className="px-5 py-4 border-t border-[#c3c4c7] bg-[#f6f7f7]">
+                  <h4 className="font-semibold text-sm text-[#1d2327]">Add a new top menu link</h4>
+                  <p className="text-xs text-[#646970] mb-2">Type the text and the page address, then click "Add to menu". It is added at the end; use the arrows to move it.</p>
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
                     <input type="text" value={newMenuItem.label} onChange={e => setNewMenuItem({ ...newMenuItem, label: e.target.value })}
-                      placeholder="Label" className="border border-[#8c8f94] rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#2271b1] flex-1" />
+                      placeholder="Link text (e.g. Fleet)" aria-label="New link text" className="border border-[#8c8f94] rounded px-2.5 py-2 text-sm focus:outline-none focus:border-[#2271b1] flex-1 min-w-[140px]" />
                     <input type="text" value={newMenuItem.href} onChange={e => setNewMenuItem({ ...newMenuItem, href: e.target.value })}
-                      placeholder="/blog or /#section" className="border border-[#8c8f94] rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-[#2271b1] flex-1" />
+                      onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addMenuItem(); } }}
+                      placeholder="Page address (e.g. /fleet)" aria-label="New link page address" className="border border-[#8c8f94] rounded px-2.5 py-2 text-sm focus:outline-none focus:border-[#2271b1] flex-1 min-w-[140px]" />
                     <select value={newMenuItem.target || "_self"} onChange={e => setNewMenuItem({ ...newMenuItem, target: e.target.value })}
-                      className="border border-[#8c8f94] rounded px-2 py-1.5 text-xs focus:outline-none bg-white text-black">
+                      className="border border-[#8c8f94] rounded px-2 py-2 text-sm focus:outline-none bg-white text-black">
                       <option value="_self">Same tab</option>
                       <option value="_blank">New tab</option>
                     </select>
                     <button onClick={addMenuItem}
-                      className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1.5 rounded text-xs font-semibold flex items-center gap-1 transition">
-                      <Plus className="w-3.5 h-3.5" /> Add
+                      disabled={!newMenuItem.label || !newMenuItem.href}
+                      title={!newMenuItem.label || !newMenuItem.href ? "Fill in the link text and page address first" : "Add this link to the menu"}
+                      className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-2 rounded text-sm font-semibold flex items-center gap-1 transition shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <Plus className="w-4 h-4" /> Add to menu
                     </button>
                   </div>
                 </div>
               </div>
 
+              <div className="sticky bottom-0 z-10 bg-[#f0f0f1]/95 backdrop-blur py-3 flex flex-wrap items-center gap-3 border-t border-[#c3c4c7]">
               <button onClick={saveMenu} disabled={isSaving}
-                className="bg-[#2271b1] hover:bg-[#135e96] text-white px-5 py-2 rounded text-sm font-semibold flex items-center gap-2 transition disabled:opacity-50">
+                className="bg-[#2271b1] hover:bg-[#135e96] text-white px-5 py-2.5 rounded text-sm font-semibold flex items-center gap-2 transition disabled:opacity-50 shadow-sm">
                 {isSaving ? (
                   <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -7463,8 +7641,10 @@ export default function AdminDashboard() {
                 ) : (
                   <Save className="w-4 h-4" />
                 )}
-                Save Menu Changes
+                Save menu
               </button>
+              <span className="text-xs text-[#646970]">Changes show on the website (header and footer) after you save.</span>
+              </div>
             </div>
           )}
 
@@ -7493,12 +7673,12 @@ export default function AdminDashboard() {
               <div className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h1 className="text-2xl font-bold text-[#1d2327] flex items-center gap-2">
+                    <h1 className="text-xl sm:text-2xl font-bold text-[#1d2327] flex items-center gap-2">
                       <Tag className="w-6 h-6 text-[#2271b1]" />
-                      Coupons &amp; Promotional Discounts
+                      Coupons &amp; Discounts
                     </h1>
-                    <p className="text-xs text-[#646970] mt-0.5">
-                      Create, monitor, and manage discount vouchers applied by customers in the booking calculator.
+                    <p className="text-sm text-[#646970] mt-1">
+                      Make discount codes customers can type in when they book a ride, for example SUMMER10 for 10% off. You can see how often each one has been used.
                     </p>
                   </div>
                   <button
@@ -7520,7 +7700,7 @@ export default function AdminDashboard() {
                       });
                       setPromoModalOpen(true);
                     }}
-                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded text-sm font-semibold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" />
                     Create New Coupon
@@ -7532,20 +7712,20 @@ export default function AdminDashboard() {
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
-                      placeholder="Search coupon code or notes..."
+                      placeholder="Search by code or notes..."
                       value={promoSearchQuery}
                       onChange={e => {
                         setPromoSearchQuery(e.target.value);
                         setPromoPage(1);
                       }}
-                      className="border border-[#8c8f94] bg-white rounded px-2.5 py-1 text-xs text-[#2c3338] w-48 sm:w-60 focus:outline-none focus:border-[#2271b1]"
+                      className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm text-[#2c3338] w-full sm:w-64 focus:outline-none focus:border-[#2271b1]"
                     />
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {[
                         { id: "all", label: `All (${promoCodes.length})` },
-                        { id: "active", label: "Active" },
+                        { id: "active", label: "Working now" },
                         { id: "expired", label: "Expired" },
-                        { id: "inactive", label: "Disabled" }
+                        { id: "inactive", label: "Turned off" }
                       ].map(f => (
                         <button
                           key={f.id}
@@ -7554,7 +7734,7 @@ export default function AdminDashboard() {
                             setPromoFilter(f.id as any);
                             setPromoPage(1);
                           }}
-                          className={`px-2.5 py-1 rounded text-xs font-semibold transition ${
+                          className={`px-3 py-2 rounded text-sm font-semibold transition cursor-pointer ${
                             promoFilter === f.id
                               ? "bg-[#2271b1] text-white"
                               : "bg-[#f6f7f7] text-[#50575e] hover:bg-slate-200 border border-[#c3c4c7]"
@@ -7567,21 +7747,21 @@ export default function AdminDashboard() {
                   </div>
 
                   {selectedPromoIds.length > 0 && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-slate-700">{selectedPromoIds.length} selected:</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-700">{selectedPromoIds.length} selected:</span>
                       <button
                         type="button"
                         onClick={handleBulkDeactivatePromos}
-                        className="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded text-xs font-semibold transition"
+                        className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded text-sm font-semibold transition cursor-pointer"
                       >
-                        Deactivate Selected
+                        Turn off selected
                       </button>
                       <button
                         type="button"
                         onClick={handleBulkDeletePromos}
-                        className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-2.5 py-1 rounded text-xs font-semibold transition"
+                        className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-3 py-2 rounded text-sm font-semibold transition cursor-pointer"
                       >
-                        Delete Selected
+                        Delete selected
                       </button>
                     </div>
                   )}
@@ -7590,17 +7770,32 @@ export default function AdminDashboard() {
                 {/* Coupons table */}
                 <div className="bg-white border border-[#c3c4c7] rounded-sm shadow-sm overflow-x-auto">
                   {promoCodesLoading ? (
-                    <div className="p-12 text-center text-slate-500 text-xs">Loading coupons...</div>
-                  ) : filteredPromos.length === 0 ? (
-                    <div className="p-12 text-center text-slate-500 text-xs space-y-3">
+                    <div className="p-12 text-center text-slate-500 text-sm">Loading coupons...</div>
+                  ) : promoCodes.length === 0 ? (
+                    <div className="p-12 text-center text-slate-500 text-sm space-y-3">
                       <Ticket className="w-10 h-10 text-slate-300 mx-auto" />
-                      <p className="font-semibold text-slate-700">No coupons found.</p>
-                      <p>Click "Create New Coupon" to offer special promotions for your chauffeur services.</p>
+                      <p className="text-base font-semibold text-slate-700">You have no coupons yet</p>
+                      <p>Click "Create New Coupon" above to make your first discount code.</p>
+                    </div>
+                  ) : filteredPromos.length === 0 ? (
+                    <div className="p-12 text-center text-slate-500 text-sm space-y-3">
+                      <Ticket className="w-10 h-10 text-slate-300 mx-auto" />
+                      <p className="text-base font-semibold text-slate-700">No coupons match your search or filter</p>
+                      <p>Try a different word, or show all coupons again.</p>
+                      <button
+                        type="button"
+                        onClick={() => { setPromoSearchQuery(""); setPromoFilter("all" as any); setPromoPage(1); }}
+                        className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded text-sm font-semibold cursor-pointer"
+                      >
+                        Clear filters
+                      </button>
                     </div>
                   ) : (
-                    <table className="w-full text-left text-xs border-collapse">
+                    <>
+                    <p className="lg:hidden px-3 py-2 text-xs text-[#646970] bg-[#f6f7f7] border-b border-[#dcdcde] sticky left-0">Swipe the table sideways to see every column →</p>
+                    <table className="w-full text-left text-sm border-collapse min-w-[900px]">
                       <thead>
-                        <tr className="bg-[#f6f7f7] border-b border-[#c3c4c7] text-[#646970] font-semibold uppercase text-[11px]">
+                        <tr className="bg-[#f6f7f7] border-b border-[#c3c4c7] text-[#646970] font-semibold uppercase text-xs">
                           <th className="py-2.5 px-3 w-8">
                             <input
                               type="checkbox"
@@ -7617,11 +7812,11 @@ export default function AdminDashboard() {
                               className="rounded border-[#8c8f94]"
                             />
                           </th>
-                          <th className="py-2.5 px-4">Coupon Code</th>
+                          <th className="py-2.5 px-4">Coupon code</th>
                           <th className="py-2.5 px-4">Discount</th>
-                          <th className="py-2.5 px-4">Min. Booking</th>
-                          <th className="py-2.5 px-4">Usage Stats</th>
-                          <th className="py-2.5 px-4">Validity Dates</th>
+                          <th className="py-2.5 px-4">Minimum fare</th>
+                          <th className="py-2.5 px-4">Times used</th>
+                          <th className="py-2.5 px-4">Valid dates</th>
                           <th className="py-2.5 px-4">Status</th>
                           <th className="py-2.5 px-4 text-right">Actions</th>
                         </tr>
@@ -7652,7 +7847,7 @@ export default function AdminDashboard() {
                                   <span>{promo.code}</span>
                                 </div>
                                 {promo.description && (
-                                  <span className="block font-sans font-normal text-[10px] text-slate-500 mt-0.5">
+                                  <span className="block font-sans font-normal text-xs text-slate-500 mt-0.5">
                                     {promo.description}
                                   </span>
                                 )}
@@ -7676,11 +7871,11 @@ export default function AdminDashboard() {
                                   <span className="text-slate-400"> / {promo.usageLimit > 0 ? promo.usageLimit : "∞"}</span>
                                 </div>
                                 {promo.perUserLimit > 0 && (
-                                  <span className="block text-[10px] text-slate-400">Limit: {promo.perUserLimit}/customer</span>
+                                  <span className="block text-xs text-slate-400">Limit: {promo.perUserLimit}/customer</span>
                                 )}
                               </td>
                               <td className="py-3 px-4 text-slate-600">
-                                <div className="text-[11px]">
+                                <div className="text-xs">
                                   {promo.startDate && <span className="block">Start: {new Date(promo.startDate).toLocaleDateString("en-GB")}</span>}
                                   {exp ? (
                                     <span className={isExpired ? "text-red-600 font-bold block" : "block"}>
@@ -7693,16 +7888,16 @@ export default function AdminDashboard() {
                               </td>
                               <td className="py-3 px-4">
                                 {isExpired ? (
-                                  <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                  <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
                                     Expired
                                   </span>
                                 ) : promo.isActive ? (
-                                  <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                  <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                     Active
                                   </span>
                                 ) : (
-                                  <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
-                                    Disabled
+                                  <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                                    Turned off
                                   </span>
                                 )}
                               </td>
@@ -7711,10 +7906,11 @@ export default function AdminDashboard() {
                                   <button
                                     type="button"
                                     onClick={() => handleTogglePromoActive(promo)}
-                                    className="p-1.5 text-slate-600 hover:text-slate-900 border border-[#c3c4c7] rounded hover:bg-slate-100"
-                                    title={promo.isActive ? "Deactivate Coupon" : "Activate Coupon"}
+                                    className="px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 border border-[#c3c4c7] rounded hover:bg-slate-100 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                    title={promo.isActive ? "Turn this coupon off so customers can't use it" : "Turn this coupon on so customers can use it"}
                                   >
                                     {promo.isActive ? <EyeOff className="w-3.5 h-3.5 text-amber-600" /> : <Eye className="w-3.5 h-3.5 text-emerald-600" />}
+                                    {promo.isActive ? "Turn off" : "Turn on"}
                                   </button>
                                   <button
                                     type="button"
@@ -7735,18 +7931,20 @@ export default function AdminDashboard() {
                                       });
                                       setPromoModalOpen(true);
                                     }}
-                                    className="p-1.5 text-[#2271b1] hover:text-[#135e96] border border-[#c3c4c7] rounded hover:bg-slate-100"
+                                    className="px-2.5 py-1.5 text-xs font-semibold text-white bg-[#2271b1] hover:bg-[#135e96] rounded flex items-center gap-1 cursor-pointer"
                                     title="Edit Coupon"
                                   >
                                     <Edit2 className="w-3.5 h-3.5" />
+                                    Edit
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => handleDeletePromo(promo)}
-                                    className="p-1.5 text-red-600 hover:text-red-800 border border-[#c3c4c7] rounded hover:bg-slate-100"
+                                    className="px-2.5 py-1.5 text-xs font-semibold text-[#d63638] border border-[#d63638] rounded hover:bg-[#d63638] hover:text-white flex items-center gap-1 cursor-pointer"
                                     title="Delete Coupon"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
+                                    Delete
                                   </button>
                                 </div>
                               </td>
@@ -7755,11 +7953,12 @@ export default function AdminDashboard() {
                         })}
                       </tbody>
                     </table>
+                    </>
                   )}
 
                   {/* Pagination bar */}
                   {totalPromoPages > 1 && (
-                    <div className="flex items-center justify-between p-3 border-t border-[#c3c4c7] bg-[#f6f7f7] text-xs text-[#50575e]">
+                    <div className="flex items-center justify-between p-3 border-t border-[#c3c4c7] bg-[#f6f7f7] text-sm text-[#50575e]">
                       <span>Showing {((promoPage - 1) * promoPerPage) + 1} to {Math.min(promoPage * promoPerPage, filteredPromos.length)} of {filteredPromos.length} coupons</span>
                       <div className="flex gap-1">
                         <button
@@ -7798,9 +7997,9 @@ export default function AdminDashboard() {
                         </button>
                       </div>
 
-                      <form onSubmit={handleSavePromoCode} className="p-5 space-y-4 text-xs">
+                      <form onSubmit={handleSavePromoCode} className="p-5 space-y-4 text-sm">
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                             Coupon Code *
                           </label>
                           <input
@@ -7809,27 +8008,27 @@ export default function AdminDashboard() {
                             value={promoForm.code}
                             onChange={e => setPromoForm({ ...promoForm, code: e.target.value.toUpperCase() })}
                             placeholder="e.g. VIP2026, LUXURY15"
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-xs font-mono font-bold uppercase focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm font-mono font-bold uppercase focus:outline-none focus:border-[#2271b1]"
                           />
-                          <span className="text-[10px] text-slate-500 mt-0.5 block">Customer will enter this code at the payment step. Case-insensitive.</span>
+                          <span className="text-xs text-slate-500 mt-0.5 block">Customer will enter this code at the payment step. Case-insensitive.</span>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Discount Type
                             </label>
                             <select
                               value={promoForm.discountType}
                               onChange={e => setPromoForm({ ...promoForm, discountType: e.target.value as any })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             >
                               <option value="percentage">Percentage Discount (%)</option>
                               <option value="fixed">Fixed Amount (£)</option>
                             </select>
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Discount Value *
                             </label>
                             <div className="relative">
@@ -7840,9 +8039,9 @@ export default function AdminDashboard() {
                                 step="any"
                                 value={promoForm.discountValue}
                                 onChange={e => setPromoForm({ ...promoForm, discountValue: Number(e.target.value) })}
-                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                                className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                               />
-                              <span className="absolute right-3 top-1.5 text-slate-500 font-bold">
+                              <span className="absolute right-3 top-2 text-slate-500 font-bold">
                                 {promoForm.discountType === "percentage" ? "%" : "£"}
                               </span>
                             </div>
@@ -7851,7 +8050,7 @@ export default function AdminDashboard() {
 
                         {promoForm.discountType === "percentage" && (
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Maximum Discount Cap (£)
                             </label>
                             <input
@@ -7861,15 +8060,15 @@ export default function AdminDashboard() {
                               value={promoForm.maxDiscountAmount || ""}
                               onChange={e => setPromoForm({ ...promoForm, maxDiscountAmount: Number(e.target.value) })}
                               placeholder="0 (leave empty for no cap)"
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Optional ceiling to prevent overly large percentage discounts on long journeys.</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Optional ceiling to prevent overly large percentage discounts on long journeys.</span>
                           </div>
                         )}
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Minimum Booking Fare (£)
                             </label>
                             <input
@@ -7879,12 +8078,12 @@ export default function AdminDashboard() {
                               value={promoForm.minOrderAmount || ""}
                               onChange={e => setPromoForm({ ...promoForm, minOrderAmount: Number(e.target.value) })}
                               placeholder="0 (no minimum required)"
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Minimum ride amount required to apply this coupon.</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Minimum ride amount required to apply this coupon.</span>
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Total Usage Limit
                             </label>
                             <input
@@ -7893,42 +8092,42 @@ export default function AdminDashboard() {
                               value={promoForm.usageLimit || ""}
                               onChange={e => setPromoForm({ ...promoForm, usageLimit: Number(e.target.value) })}
                               placeholder="0 (unlimited usage)"
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Maximum total bookings across all customers (0 = unlimited).</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Maximum total bookings across all customers (0 = unlimited).</span>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Start Date
                             </label>
                             <input
                               type="date"
                               value={promoForm.startDate}
                               onChange={e => setPromoForm({ ...promoForm, startDate: e.target.value })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Coupon becomes active from this date.</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Coupon becomes active from this date.</span>
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Expiry Date
                             </label>
                             <input
                               type="date"
                               value={promoForm.expiryDate}
                               onChange={e => setPromoForm({ ...promoForm, expiryDate: e.target.value })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Coupon expires after this date (leave blank for never).</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Coupon expires after this date (leave blank for never).</span>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Per-Customer Usage Limit
                             </label>
                             <input
@@ -7937,35 +8136,35 @@ export default function AdminDashboard() {
                               value={promoForm.perUserLimit || ""}
                               onChange={e => setPromoForm({ ...promoForm, perUserLimit: Number(e.target.value) })}
                               placeholder="0 (no per-user limit)"
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             />
-                            <span className="text-[10px] text-slate-500 mt-0.5 block">Max times a single customer email can use this code.</span>
+                            <span className="text-xs text-slate-500 mt-0.5 block">Max times a single customer email can use this code.</span>
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Status
                             </label>
                             <select
                               value={promoForm.isActive ? "true" : "false"}
                               onChange={e => setPromoForm({ ...promoForm, isActive: e.target.value === "true" })}
-                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                              className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                             >
-                              <option value="true">Active &amp; Ready to Use</option>
-                              <option value="false">Disabled / Inactive</option>
+                              <option value="true">On (customers can use it)</option>
+                              <option value="false">Off (customers can't use it)</option>
                             </select>
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-[#1d2327] uppercase tracking-wide mb-1">
-                            Internal Description / Campaign Notes
+                          <label className="block text-sm font-semibold text-[#1d2327] mb-1">
+                            Notes for yourself (customers don't see this)
                           </label>
                           <input
                             type="text"
                             value={promoForm.description}
                             onChange={e => setPromoForm({ ...promoForm, description: e.target.value })}
                             placeholder="e.g. 10% off for Spring Solihull & Heathrow airport runs"
-                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1]"
+                            className="w-full border border-[#8c8f94] bg-white rounded-sm px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1]"
                           />
                         </div>
 
@@ -7996,32 +8195,48 @@ export default function AdminDashboard() {
           {/* ─── SETTINGS ─────────────────────────────────────────── */}
           {activeTab === "settings" && (
             <div className="space-y-4">
-              <h1 className="text-2xl font-bold text-[#1d2327]">Settings</h1>
+              <div>
+                <h1 className="text-2xl font-bold text-[#1d2327]">Settings</h1>
+                <p className="text-sm text-[#646970] mt-1">
+                  Your business details, prices, reviews, payments and email. Pick a section on the left, make your changes, then press <strong>Save settings</strong> at the bottom.
+                </p>
+              </div>
 
               {saveStatus && (
-                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded text-sm font-medium">{saveStatus}</div>
+                <div className={`px-4 py-3 rounded text-sm font-medium border ${
+                  saveStatus.toLowerCase().includes("fail")
+                    ? "bg-red-50 border-red-200 text-red-700"
+                    : saveStatus.toLowerCase().includes("saving")
+                      ? "bg-[#f0f6fc] border-[#c5d9ed] text-[#2271b1]"
+                      : "bg-green-50 border-green-200 text-green-700"
+                }`}>
+                  {saveStatus.toLowerCase().includes("fail")
+                    ? "Your settings could not be saved. Please check your internet connection and try again."
+                    : saveStatus}
+                </div>
               )}
 
               <div className="flex flex-col md:flex-row gap-4 sm:gap-6 items-start">
                 {/* Left Sidebar of Settings Tab */}
-                <div className="w-full md:w-48 bg-white border border-[#c3c4c7] rounded shadow-sm overflow-x-auto shrink-0 flex flex-row md:flex-col">
+                <div className="w-full md:w-60 bg-white border border-[#c3c4c7] rounded shadow-sm overflow-x-auto shrink-0 flex flex-row md:flex-col">
                   {[
-                    { key: "general", label: "General" },
-                    { key: "connectors", label: "Connectors" },
-                    { key: "writing", label: "Pricing" },
-                    { key: "snippets", label: "Code Snippets" }
+                    { key: "general", label: "Business details", desc: "Name, contact details, logo and homepage" },
+                    { key: "writing", label: "Prices", desc: "What customers pay per mile, stops and waiting" },
+                    { key: "connectors", label: "Reviews, payments & email", desc: "Google reviews, card payments (Mollie) and test email" },
+                    { key: "snippets", label: "Tracking & custom code", desc: "Advanced: Google Analytics and other scripts" }
                   ].map(tab => (
                     <button
                       key={tab.key}
                       type="button"
                       onClick={() => setSettingsTab(tab.key as any)}
-                      className={`px-4 py-2.5 text-xs font-semibold whitespace-nowrap transition border-b-2 md:border-b md:last:border-0 ${
+                      className={`px-4 py-3 text-left min-w-[180px] md:min-w-0 transition border-b-2 md:border-b md:last:border-0 ${
                         settingsTab === tab.key
                           ? "bg-[#2271b1] text-white border-[#2271b1]"
-                          : "text-[#50575e] hover:bg-[#f6f7f7] hover:text-[#2c3338] border-transparent md:border-[#f0f0f1]"
+                          : "text-[#1d2327] hover:bg-[#f6f7f7] border-transparent md:border-[#f0f0f1]"
                       }`}
                     >
-                      {tab.label}
+                      <span className="block text-sm font-semibold">{tab.label}</span>
+                      <span className={`block text-xs mt-0.5 leading-snug ${settingsTab === tab.key ? "text-white/85" : "text-[#646970]"}`}>{tab.desc}</span>
                     </button>
                   ))}
                 </div>
@@ -8031,66 +8246,71 @@ export default function AdminDashboard() {
                   <form onSubmit={saveSettings} className="space-y-6">
                     {settingsTab === "general" && (
                       <div className="space-y-4">
-                        <h2 className="font-bold text-[#1d2327] text-sm mb-4 pb-2 border-b border-[#f0f0f1]">
+                        <h2 className="font-bold text-[#1d2327] text-base mb-4 pb-2 border-b border-[#f0f0f1]">
                           🏢 Business Information
                         </h2>
+                        <p className="text-sm text-[#646970] -mt-2">These details are shown to customers across the website (header, footer, contact page and emails).</p>
                         <div className="grid md:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Business Name</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Business Name</label>
                             <input type="text" value={settings.business_name || ""}
                               onChange={e => setSettings({ ...settings, business_name: e.target.value })}
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Business Email</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Business Email</label>
                             <input type="email" value={settings.business_email || ""}
                               onChange={e => setSettings({ ...settings, business_email: e.target.value })}
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
+                            <p className="text-[#646970] text-xs mt-1">Shown on the website, and where new booking notifications and test emails are sent.</p>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">WhatsApp Number</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">WhatsApp Number</label>
                             <input type="text" value={settings.whatsapp_number || ""}
                               onChange={e => setSettings({ ...settings, whatsapp_number: e.target.value })}
+                              placeholder="e.g. +44 7700 900123"
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
+                            <p className="text-[#646970] text-xs mt-1">Customers tap this to message you on WhatsApp. Include the country code (+44).</p>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Business phone (if different from WhatsApp)</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Business phone (if different from WhatsApp)</label>
                             <input type="text" value={settings.business_phone || ""}
                               onChange={e => setSettings({ ...settings, business_phone: e.target.value })}
                               placeholder="Leave empty to use the WhatsApp number"
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Active theme</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Website design (theme)</label>
                             <select value={settings.active_theme || "default"}
                               onChange={e => setSettings({ ...settings, active_theme: e.target.value })}
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black">
                               <option value="default">Default (standard homepage)</option>
                               <option value="renax">Renax (alternative layout)</option>
                             </select>
-                            <p className="text-[#646970] text-[10px] mt-1">Changes the homepage layout and the header/footer style across the site.</p>
+                            <p className="text-[#646970] text-xs mt-1">Changes the homepage layout and the header/footer style across the site.</p>
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Office Address</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Office Address</label>
                             <input type="text" value={settings.office_address || ""}
                               onChange={e => setSettings({ ...settings, office_address: e.target.value })}
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
+                            <p className="text-[#646970] text-xs mt-1">Shown in the website footer and contact page.</p>
                           </div>
                           <div className="md:col-span-2">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Footer Copyright Line</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Footer Copyright Line</label>
                             <input type="text" value={settings.footer_info || ""}
                               onChange={e => setSettings({ ...settings, footer_info: e.target.value })}
                               placeholder="© 2026 Travelluxx. All rights reserved."
                               className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
-                            <p className="text-[#646970] text-[10px] mt-1">This text displays in the website footer.</p>
+                            <p className="text-[#646970] text-xs mt-1">This text displays in the website footer.</p>
                           </div>
 
                           {/* Logo Management */}
                           <div className="md:col-span-2 border-t border-[#f0f0f1] pt-4">
-                            <h2 className="font-bold text-[#1d2327] text-sm mb-4">
+                            <h2 className="font-bold text-[#1d2327] text-base mb-4">
                               🎨 Logo &amp; Favicon Management
                             </h2>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-2">Site Logo</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-2">Site Logo</label>
                             
                             <div className="flex items-start gap-4">
                               <div className="w-40 h-24 bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm flex items-center justify-center overflow-hidden">
@@ -8107,7 +8327,7 @@ export default function AdminDashboard() {
                                     setEditorTarget("settings-logo");
                                     setEditorMediaModalOpen(true);
                                   }}
-                                  className="bg-white border border-[#2271b1] text-[#2271b1] hover:bg-[#f6f7f7] px-3 py-1.5 rounded-sm text-xs font-semibold transition cursor-pointer"
+                                  className="bg-white border border-[#2271b1] text-[#2271b1] hover:bg-[#f6f7f7] px-3 py-2 rounded-sm text-sm font-semibold transition cursor-pointer"
                                 >
                                   {settings.logo_url ? "Replace Logo" : "Select Logo"}
                                 </button>
@@ -8120,7 +8340,7 @@ export default function AdminDashboard() {
                                     Remove Logo
                                   </button>
                                 )}
-                                <p className="text-[#646970] text-[10px] max-w-xs">
+                                <p className="text-[#646970] text-xs max-w-xs">
                                   Upload a high-resolution logo. Transparent PNG or SVG is recommended.
                                 </p>
                               </div>
@@ -8129,14 +8349,14 @@ export default function AdminDashboard() {
 
                           {/* Favicon Management */}
                           <div className="md:col-span-2 border-t border-[#f0f0f1] pt-4">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-2">Site Favicon (Browser Tab Icon)</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-2">Site Favicon (Browser Tab Icon)</label>
                             
                             <div className="flex items-start gap-4">
                               <div className="w-16 h-16 bg-[#f0f0f1] border border-[#c3c4c7] rounded-sm flex items-center justify-center overflow-hidden shrink-0">
                                 {settings.favicon_url ? (
                                   <img src={settings.favicon_url} alt="Site Favicon" className="w-10 h-10 object-contain" />
                                 ) : (
-                                  <span className="text-[#646970] text-[10px] text-center px-1">No Favicon</span>
+                                  <span className="text-[#646970] text-xs text-center px-1">No Favicon</span>
                                 )}
                               </div>
                               <div className="space-y-2">
@@ -8146,7 +8366,7 @@ export default function AdminDashboard() {
                                     setEditorTarget("settings-favicon");
                                     setEditorMediaModalOpen(true);
                                   }}
-                                  className="bg-white border border-[#2271b1] text-[#2271b1] hover:bg-[#f6f7f7] px-3 py-1.5 rounded-sm text-xs font-semibold transition cursor-pointer"
+                                  className="bg-white border border-[#2271b1] text-[#2271b1] hover:bg-[#f6f7f7] px-3 py-2 rounded-sm text-sm font-semibold transition cursor-pointer"
                                 >
                                   {settings.favicon_url ? "Replace Favicon" : "Select Favicon"}
                                 </button>
@@ -8159,7 +8379,7 @@ export default function AdminDashboard() {
                                     Remove Favicon
                                   </button>
                                 )}
-                                <p className="text-[#646970] text-[10px] max-w-xs">
+                                <p className="text-[#646970] text-xs max-w-xs">
                                   Favicons display in the browser address bar, tab and bookmarks. A square PNG, ICO, or SVG (32×32, 64×64 or 512×512) is recommended.
                                 </p>
                               </div>
@@ -8168,26 +8388,32 @@ export default function AdminDashboard() {
 
                           {/* Search engine visibility */}
                           <div className="md:col-span-2 border-t border-[#f0f0f1] pt-4">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">Search Engine Visibility</label>
-                            <label className="flex items-start gap-2 cursor-pointer font-medium text-xs mt-2 text-black">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Search Engine Visibility</label>
+                            <label className="flex items-start gap-2 cursor-pointer font-medium text-sm mt-2 text-black">
                               <input
                                 type="checkbox"
                                 checked={!!settings.search_engine_visibility}
                                 onChange={e => setSettings({ ...settings, search_engine_visibility: e.target.checked })}
                                 className="rounded-sm border-[#8c8f94] text-[#2271b1] mt-0.5"
                               />
-                              <span>Discourage search engines from indexing this site</span>
+                              <span>Hide this website from Google and other search engines</span>
                             </label>
-                            <p className="text-[11px] text-[#646970] pl-6 mt-1">
-                              This will add noindex and nofollow tags to all your public pages.
+                            <p className="text-xs text-[#646970] pl-6 mt-1">
+                              Leave this <strong>unticked</strong> so customers can find you on Google. Only tick it while the site is being built (it adds noindex and nofollow tags to all your public pages).
                             </p>
+                            {!!settings.search_engine_visibility && (
+                              <p className="text-sm text-[#d63638] bg-red-50 border border-red-200 rounded px-3 py-2 ml-6 mt-2 font-medium">
+                                Warning: while this is ticked, Google will stop showing your website in search results.
+                              </p>
+                            )}
                           </div>
 
                           {/* Homepage Displays */}
                           <div className="md:col-span-2 border-t border-[#f0f0f1] pt-4">
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-2">Your homepage displays</label>
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">Your homepage displays</label>
+                            <p className="text-[#646970] text-xs mb-2">Most businesses keep the first option (the booking calculator homepage).</p>
                             <div className="space-y-3">
-                              <label className="flex items-center gap-2 cursor-pointer text-xs text-black">
+                              <label className="flex items-center gap-2 cursor-pointer text-sm text-black">
                                 <input
                                   type="radio"
                                   name="homepage_displays"
@@ -8198,7 +8424,7 @@ export default function AdminDashboard() {
                                 <span>Your latest posts (Landing page calculator layout)</span>
                               </label>
                               <div className="space-y-2">
-                                <label className="flex items-center gap-2 cursor-pointer text-xs text-black">
+                                <label className="flex items-center gap-2 cursor-pointer text-sm text-black">
                                   <input
                                     type="radio"
                                     name="homepage_displays"
@@ -8209,13 +8435,13 @@ export default function AdminDashboard() {
                                   <span>A static page (select below)</span>
                                 </label>
                                 {settings.homepage_displays === "page" && (
-                                  <div className="pl-6 space-y-2 text-[11px] text-black">
+                                  <div className="pl-6 space-y-2 text-xs text-black">
                                     <div className="flex items-center gap-3">
                                       <span className="w-24">Homepage:</span>
                                       <select
                                         value={settings.homepage_page_id || ""}
                                         onChange={e => setSettings({ ...settings, homepage_page_id: e.target.value })}
-                                        className="border border-[#8c8f94] bg-white rounded px-2 py-1 text-xs w-48 text-black"
+                                        className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm w-full sm:w-64 text-black"
                                       >
                                         <option value="">— Select —</option>
                                         {pages.map(p => (
@@ -8228,7 +8454,7 @@ export default function AdminDashboard() {
                                       <select
                                         value={settings.posts_page_id || ""}
                                         onChange={e => setSettings({ ...settings, posts_page_id: e.target.value })}
-                                        className="border border-[#8c8f94] bg-white rounded px-2 py-1 text-xs w-48 text-black"
+                                        className="border border-[#8c8f94] bg-white rounded px-3 py-2 text-sm w-full sm:w-64 text-black"
                                       >
                                         <option value="">— Select —</option>
                                         <option value="blog">Blog (Default)</option>
@@ -8255,17 +8481,17 @@ export default function AdminDashboard() {
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2 border-b border-slate-200">
                             <div className="flex items-center gap-2">
                               <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                              <h2 className="font-bold text-[#1d2327] text-sm">
+                              <h2 className="font-bold text-[#1d2327] text-base">
                                 Google Business Profile &amp; Reviews Integration
                               </h2>
                             </div>
                           </div>
                           <p className="text-[#646970] text-xs leading-relaxed">
-                            Paste your Google Maps / Google Business Profile (GBP) link below. The homepage reviews section will automatically link to and display your verified reviews with direct link to your Google profile.
+                            Your Google reviews and star rating appear on the homepage. Paste your Google Maps / Google Business Profile (GBP) link below. The homepage reviews section will automatically link to and display your verified reviews with direct link to your Google profile.
                           </p>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+                            <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                               Google Business Profile / Google Maps URL
                             </label>
                             <input
@@ -8273,26 +8499,42 @@ export default function AdminDashboard() {
                               value={settings.google_business_profile_url || ""}
                               onChange={e => setSettings({ ...settings, google_business_profile_url: e.target.value })}
                               placeholder="https://maps.app.goo.gl/... or https://www.google.com/maps/place/..."
-                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
+                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black"
                             />
-                            <p className="text-[#646970] text-[10px] mt-1">
+                            <p className="text-[#646970] text-xs mt-1">
                               Example: <span className="font-mono">https://maps.google.com/?cid=...</span> or your business search URL.
                             </p>
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+                            <label className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#1d2327] mb-1">
                               Google Places API key (to fetch reviews automatically)
+                              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Advanced — ask your developer</span>
                             </label>
-                            <input
-                              type="password"
-                              autoComplete="off"
-                              value={settings.google_places_api_key || ""}
-                              onChange={e => setSettings({ ...settings, google_places_api_key: e.target.value.trim() })}
-                              placeholder="AIza..."
-                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black font-mono"
-                            />
-                            <p className="text-[#646970] text-[10px] mt-1">
+                            <div className="relative">
+                              <input
+                                type="password"
+                                autoComplete="off"
+                                value={settings.google_places_api_key || ""}
+                                onChange={e => setSettings({ ...settings, google_places_api_key: e.target.value.trim() })}
+                                placeholder="AIza..."
+                                className="w-full border border-[#8c8f94] rounded px-3 py-2 pr-16 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black font-mono"
+                              />
+                              <button
+                                type="button"
+                                onClick={e => {
+                                  const input = e.currentTarget.previousElementSibling as HTMLInputElement | null;
+                                  if (!input) return;
+                                  const show = input.type === "password";
+                                  input.type = show ? "text" : "password";
+                                  e.currentTarget.textContent = show ? "Hide" : "Show";
+                                }}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#2271b1] hover:text-[#135e96] px-2 py-1"
+                              >
+                                Show
+                              </button>
+                            </div>
+                            <p className="text-[#646970] text-xs mt-1">
                               Create it in Google Cloud Console with the "Places API" enabled. With a key, the homepage shows your
                               latest real Google reviews (Google provides up to 5) and your real rating; without one, the reviews
                               you add below are shown. The key is never shown on the public website. Press "Sync GMB Reviews" after saving.
@@ -8301,7 +8543,7 @@ export default function AdminDashboard() {
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200">
                             <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                                 Display Rating (e.g. 5.0)
                               </label>
                               <input
@@ -8311,11 +8553,11 @@ export default function AdminDashboard() {
                                 max="5"
                                 value={settings.google_reviews_rating || 5.0}
                                 onChange={e => setSettings({ ...settings, google_reviews_rating: parseFloat(e.target.value) })}
-                                className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
+                                className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black"
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">
                                 Total Verified Reviews Count (e.g. 48)
                               </label>
                               <input
@@ -8323,9 +8565,10 @@ export default function AdminDashboard() {
                                 value={settings.google_reviews_count !== undefined ? settings.google_reviews_count : "48"}
                                 onChange={e => setSettings({ ...settings, google_reviews_count: e.target.value })}
                                 placeholder="e.g. 48"
-                                className="w-full border border-[#8c8f94] rounded px-3 py-1.5 text-xs focus:outline-none focus:border-[#2271b1] bg-white text-black"
+                                className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black"
                               />
                             </div>
+                            <p className="sm:col-span-2 text-[#646970] text-xs -mt-2">The star rating and number of reviews shown on the homepage (used when reviews are not fetched from Google automatically).</p>
                           </div>
 
                           {/* Direct Reviews Management */}
@@ -8340,7 +8583,7 @@ export default function AdminDashboard() {
                                     type="button"
                                     onClick={handleSyncGoogleReviews}
                                     disabled={syncingReviews}
-                                    className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50"
+                                    className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 px-3 py-2 rounded text-sm font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50"
                                     title="1-Click Sync with Google Business Profile"
                                   >
                                     <svg className={`w-3.5 h-3.5 shrink-0 ${syncingReviews ? "animate-spin" : ""}`} viewBox="0 0 24 24">
@@ -8364,14 +8607,14 @@ export default function AdminDashboard() {
                                       });
                                       setSettings({ ...settings, google_reviews_list: current });
                                     }}
-                                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-1 rounded text-xs font-semibold flex items-center gap-1 transition"
+                                    className="bg-[#2271b1] hover:bg-[#135e96] text-white px-3 py-2 rounded text-sm font-semibold flex items-center gap-1 transition"
                                   >
                                     <Plus className="w-3 h-3" />
                                     Add Review
                                   </button>
                                 </div>
                             </div>
-                            <p className="text-[11px] text-[#646970]">
+                            <p className="text-xs text-[#646970]">
                               Manage customer reviews that appear in the homepage reviews section. You can add new reviews, edit text/ratings, or remove any review.
                             </p>
 
@@ -8382,11 +8625,17 @@ export default function AdminDashboard() {
                           </div>
                         </div>
 
-                        <h2 className="font-bold text-[#1d2327] text-sm mb-4 pb-2 border-b border-[#f0f0f1] flex items-center gap-2">
-                          💳 Mollie Payment Gateway
+                        <h2 className="font-bold text-[#1d2327] text-base mb-4 pb-2 border-b border-[#f0f0f1] flex items-center gap-2">
+                          💳 Card payments (Mollie)
                         </h2>
+                        <p className="text-sm text-[#646970] -mt-2">
+                          Mollie is the service that takes card payments when customers book online. Without a key, online card payment will not work.
+                        </p>
                         <div>
-                          <label className="block text-xs font-semibold text-[#1d2327] mb-1">Mollie API Key (Live / Test)</label>
+                          <label className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[#1d2327] mb-1">
+                            Mollie API Key (Live / Test)
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Advanced — ask your developer</span>
+                          </label>
                           <div className="relative">
                             <input
                               type={showMollieKey ? "text" : "password"}
@@ -8403,14 +8652,15 @@ export default function AdminDashboard() {
                               {showMollieKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                           </div>
-                          <p className="text-[#646970] text-[10px] mt-1">This updates your local .env file MOLLIE_API_KEY automatically.</p>
+                          <p className="text-[#646970] text-xs mt-1">Find it in your Mollie dashboard under Developers → API keys. A key starting with <span className="font-mono">live_</span> takes real payments; <span className="font-mono">test_</span> is for trying things out. (Saving also updates MOLLIE_API_KEY in the server .env file.)</p>
                         </div>
                         <div className="mt-6 border-t border-[#f0f0f1] pt-4 space-y-3">
-                          <h2 className="font-bold text-[#1d2327] text-sm mb-2 flex items-center gap-2">
-                            📧 Email (SMTP) Diagnostics
+                          <h2 className="font-bold text-[#1d2327] text-base mb-2 flex items-center gap-2">
+                            📧 Check that booking emails work
+                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">SMTP settings: ask your developer</span>
                           </h2>
-                          <p className="text-[#646970] text-[10px] leading-relaxed">
-                            Click the button below to send a test email to your Business Email address. If the test fails, check your SMTP credentials in your hosting control panel (cPanel → Email Accounts).
+                          <p className="text-[#646970] text-xs leading-relaxed">
+                            The website sends booking confirmations from your email account (this is called SMTP). Press the button below to send a test email to your Business Email address. If it arrives, emails are working. If the test fails, ask your developer to check the email account password in your hosting control panel (cPanel → Email Accounts).
                           </p>
                           {testEmailResult && (
                             <div className={`text-xs px-3 py-2 rounded border ${
@@ -8445,15 +8695,15 @@ export default function AdminDashboard() {
                                 setTestEmailLoading(false);
                               }
                             }}
-                            className="bg-[#2271b1] hover:bg-[#135e96] disabled:opacity-50 text-white px-4 py-2 rounded-sm text-xs font-semibold flex items-center gap-2 transition"
+                            className="bg-[#2271b1] hover:bg-[#135e96] disabled:opacity-50 text-white px-4 py-2 rounded-sm text-sm font-semibold flex items-center gap-2 transition"
                           >
                             {testEmailLoading ? (
                               <svg className="animate-spin h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
                             ) : "📨"}
                             {testEmailLoading ? "Sending..." : "Send Test Email"}
                           </button>
-                          <p className="text-[#646970] text-[10px]">
-                            SMTP: <span className="font-mono">mail.travelluxx.co.uk:465</span> · User: <span className="font-mono">info@travelluxx.co.uk</span>
+                          <p className="text-[#646970] text-xs">
+                            Sending account (SMTP): <span className="font-mono">mail.travelluxx.co.uk:465</span> · User: <span className="font-mono">info@travelluxx.co.uk</span>
                           </p>
                         </div>
                       </div>
@@ -8461,11 +8711,14 @@ export default function AdminDashboard() {
 
                     {settingsTab === "writing" && (
                       <div className="space-y-4">
-                        <h2 className="font-bold text-[#1d2327] text-sm mb-1 pb-2 border-b border-[#f0f0f1]">
+                        <h2 className="font-bold text-[#1d2327] text-base mb-1 pb-2 border-b border-[#f0f0f1]">
                           🚖 Pricing (what customers are charged)
                         </h2>
                         <p className="text-xs text-[#646970]">
                           These values are used by the online quote and checkout, and shown on the website. Leave a field empty to use the default shown in grey. Changes apply as soon as you save.
+                        </p>
+                        <p className="text-sm text-[#646970] bg-[#f0f6fc] border border-[#c5d9ed] rounded px-3 py-2">
+                          Example: a 20-mile Economy trip at £1.50 per mile costs £30. Trips shorter than the minimum distance are charged as if they were the minimum distance.
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                           {[
@@ -8477,7 +8730,7 @@ export default function AdminDashboard() {
                             { key: "waiting_charge_per_min", label: "Waiting at stops (£ per minute)", placeholder: "0.50", step: "0.05" },
                           ].map(f => (
                             <div key={f.key}>
-                              <label className="block text-xs font-semibold text-[#1d2327] mb-1">{f.label}</label>
+                              <label className="block text-sm font-semibold text-[#1d2327] mb-1">{f.label}</label>
                               <input type="number" min="0" step={f.step} placeholder={f.placeholder} value={settings[f.key] ?? ""}
                                 onChange={e => setSettings({ ...settings, [f.key]: e.target.value === "" ? "" : parseFloat(e.target.value) })}
                                 className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#2271b1] bg-white text-black" />
@@ -8490,20 +8743,27 @@ export default function AdminDashboard() {
                     {settingsTab === "snippets" && (
                       <div className="space-y-4">
                         <div className="flex items-center justify-between border-b border-[#f0f0f1] pb-2">
-                          <h2 className="font-bold text-[#1d2327] text-sm flex items-center gap-2">
+                          <h2 className="font-bold text-[#1d2327] text-base flex items-center gap-2">
                             <span>💻</span> Custom Code Snippets
                           </h2>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                             Live Server &amp; Client Injection
                           </span>
+                        </div>
+
+                        <div className="p-3 bg-amber-50 border border-amber-300 rounded-sm text-sm text-amber-900">
+                          <p className="font-semibold">Advanced — ask your developer</p>
+                          <p className="text-xs mt-1 leading-relaxed">
+                            Only paste code here that Google, your developer or a trusted service gave you. A mistake here can break or slow down the whole website. If something goes wrong after saving, empty these boxes and press Save settings again.
+                          </p>
                         </div>
 
                         <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-sm text-xs text-blue-900 space-y-1">
                           <p className="font-semibold text-blue-950 flex items-center gap-1">
                             ℹ️ Search Console, Analytics &amp; Custom Scripts Supported
                           </p>
-                          <p className="text-[11px] text-blue-800 leading-relaxed">
+                          <p className="text-xs text-blue-800 leading-relaxed">
                             Code entered here is injected directly into both the server-rendered HTML and client browser. Supported elements include <code>&lt;meta&gt;</code> tags (e.g. Google Search Console site verification), <code>&lt;script&gt;</code> tags (Google Analytics GA4, GTM, Meta Pixel, live chat), and <code>&lt;style&gt;</code> CSS.
                           </p>
                         </div>
@@ -8511,38 +8771,38 @@ export default function AdminDashboard() {
                         <div className="space-y-5">
                           <div>
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-xs font-semibold text-[#1d2327]">
+                              <label className="block text-sm font-semibold text-[#1d2327]">
                                 Header Custom Code (in &lt;head&gt;)
                               </label>
-                              <span className="text-[10px] text-[#646970] font-mono">Google Site Verification / Analytics / Meta</span>
+                              <span className="text-xs text-[#646970] font-mono">Google Site Verification / Analytics / Meta</span>
                             </div>
                             <textarea
                               rows={8}
                               value={settings.custom_header_code || ""}
                               onChange={e => setSettings({ ...settings, custom_header_code: e.target.value })}
                               placeholder={`<!-- Example 1: Google Search Console Verification -->\n<meta name="google-site-verification" content="YOUR_CODE_HERE" />\n\n<!-- Example 2: Google Tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-XXXXXXX');\n</script>`}
-                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#2271b1] bg-white text-black leading-relaxed"
+                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-[#2271b1] bg-white text-black leading-relaxed"
                             />
-                            <p className="text-[#646970] text-[10px] mt-1 flex items-center gap-1">
+                            <p className="text-[#646970] text-xs mt-1 flex items-center gap-1">
                               <span>⚡</span> Injected directly into the <code>&lt;head&gt;</code> tag of every page before HTML is sent to browsers and crawlers.
                             </p>
                           </div>
 
                           <div>
                             <div className="flex items-center justify-between mb-1">
-                              <label className="block text-xs font-semibold text-[#1d2327]">
+                              <label className="block text-sm font-semibold text-[#1d2327]">
                                 Footer Custom Code (before &lt;/body&gt;)
                               </label>
-                              <span className="text-[10px] text-[#646970] font-mono">Live Chat Widgets / External Tracking</span>
+                              <span className="text-xs text-[#646970] font-mono">Live Chat Widgets / External Tracking</span>
                             </div>
                             <textarea
                               rows={8}
                               value={settings.custom_footer_code || ""}
                               onChange={e => setSettings({ ...settings, custom_footer_code: e.target.value })}
                               placeholder={`<!-- Example: Live Chat or Customer Support Widget -->\n<script>\n  // Your custom footer javascript or chat script here\n</script>`}
-                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-xs font-mono focus:outline-none focus:border-[#2271b1] bg-white text-black leading-relaxed"
+                              className="w-full border border-[#8c8f94] rounded px-3 py-2 text-sm font-mono focus:outline-none focus:border-[#2271b1] bg-white text-black leading-relaxed"
                             />
-                            <p className="text-[#646970] text-[10px] mt-1 flex items-center gap-1">
+                            <p className="text-[#646970] text-xs mt-1 flex items-center gap-1">
                               <span>⚡</span> Injected directly before the closing <code>&lt;/body&gt;</code> tag of all pages.
                             </p>
                           </div>
@@ -8552,9 +8812,12 @@ export default function AdminDashboard() {
 
 
 
-                    <div className="pt-4 border-t border-[#f0f0f1] flex justify-end">
+                    <div className="sticky bottom-0 z-10 -mx-4 sm:-mx-6 -mb-4 sm:-mb-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur border-t border-[#c3c4c7] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-b">
+                      <p className="text-sm text-[#646970]">
+                        Changes are not live until you press <strong className="text-[#1d2327]">Save settings</strong>. This saves every section, not just this one.
+                      </p>
                       <button type="submit" disabled={isSaving}
-                        className="bg-[#2271b1] hover:bg-[#135e96] text-white px-5 py-2 rounded-sm text-xs font-semibold flex items-center gap-1.5 transition shadow-sm disabled:opacity-50">
+                        className="bg-[#2271b1] hover:bg-[#135e96] text-white px-6 py-2.5 rounded-sm text-sm font-semibold flex items-center justify-center gap-1.5 transition shadow-sm disabled:opacity-50 shrink-0">
                         {isSaving ? (
                           <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -8563,7 +8826,7 @@ export default function AdminDashboard() {
                         ) : (
                           <Save className="w-4 h-4" />
                         )}
-                        Save Changes
+                        {isSaving ? "Saving..." : "Save settings"}
                       </button>
                     </div>
                   </form>
@@ -8581,37 +8844,59 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between p-4 border-b border-[#f0f0f1]">
               <div>
                 <span className="font-mono text-[#2271b1] font-bold text-sm">{selectedBooking.id}</span>
-                <h3 className="font-bold text-[#1d2327]">Lead Details</h3>
+                <h3 className="font-bold text-[#1d2327] text-lg">Booking details</h3>
               </div>
               <button onClick={() => setSelectedBooking(null)} className="text-[#646970] hover:text-[#1d2327] p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 sm:p-5 space-y-4 text-xs">
+            <div className="p-4 sm:p-5 space-y-4 text-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#f6f7f7] border border-[#dcdcde] rounded p-3">
+                <div>
+                  <span className="text-[#1d2327] font-semibold block">Booking status</span>
+                  <span className="text-xs text-[#646970]">The customer is emailed when you change this.</span>
+                </div>
+                <select value={selectedBooking.status || "Pending"} onChange={e => updateBookingStatus(selectedBooking.id, e.target.value)}
+                  aria-label="Booking status"
+                  className={`text-sm font-bold px-3 py-2 rounded border focus:outline-none cursor-pointer ${
+                    (selectedBooking.status || "") === "Confirmed" ? "border-green-300 bg-green-50 text-green-700"
+                    : (selectedBooking.status || "") === "Completed" ? "border-blue-300 bg-blue-50 text-blue-700"
+                    : (selectedBooking.status || "") === "Cancelled" ? "border-red-300 bg-red-50 text-red-700"
+                    : "border-yellow-300 bg-yellow-50 text-yellow-700"
+                  }`}>
+                  {["Pending", "Confirmed", "Completed", "Cancelled"].map(s => (
+                    <option key={s} className="bg-white text-[#1d2327]" disabled={!isStatusTransitionAllowed(selectedBooking.status, s)}>{s}</option>
+                  ))}
+                </select>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Passenger</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Passenger</span>
                   <span className="text-[#1d2327] font-bold">{selectedBooking.passengerName}</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Phone</span>
-                  <span className="text-[#1d2327] font-bold">{selectedBooking.passengerPhone}</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Phone</span>
+                  {selectedBooking.passengerPhone
+                    ? <a href={`tel:${selectedBooking.passengerPhone}`} className="text-[#2271b1] font-bold hover:underline">{selectedBooking.passengerPhone}</a>
+                    : <span className="text-[#1d2327] font-bold">{selectedBooking.passengerPhone}</span>}
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1] col-span-1 sm:col-span-2">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Email</span>
-                  <span className="text-[#1d2327]">{selectedBooking.passengerEmail}</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Email</span>
+                  {selectedBooking.passengerEmail
+                    ? <a href={`mailto:${selectedBooking.passengerEmail}`} className="text-[#2271b1] break-all hover:underline">{selectedBooking.passengerEmail}</a>
+                    : <span className="text-[#1d2327]">{selectedBooking.passengerEmail}</span>}
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1] col-span-1 sm:col-span-2">
                   <span className="text-emerald-600 font-bold block">Pickup: </span>{selectedBooking.pickup}
                   <span className="text-red-500 font-bold block mt-1">Dropoff: </span>{selectedBooking.dropoff}
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">{selectedBooking.returnJourney ? "Outbound Date & Time" : "Date & Time"}</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">{selectedBooking.returnJourney ? "Outbound Date & Time" : "Date & Time"}</span>
                   <span className="text-[#1d2327] font-bold">{selectedBooking.date} {selectedBooking.time}</span>
                 </div>
                 {selectedBooking.returnJourney && (
                   <div className="bg-[#f0f6fc] p-3 rounded border border-[#c5d9ed] col-span-1 sm:col-span-2">
-                    <span className="text-[#2271b1] text-[10px] uppercase font-semibold block mb-1">Return Journey</span>
+                    <span className="text-[#2271b1] text-xs uppercase font-semibold block mb-1">Return Journey</span>
                     <span className="text-[#1d2327] font-bold block">{selectedBooking.returnDate} {selectedBooking.returnTime}</span>
                     <span className="text-[#646970] block mt-1">From: {selectedBooking.dropoff}</span>
                     <span className="text-[#646970] block">To: {selectedBooking.pickup}</span>
@@ -8625,27 +8910,33 @@ export default function AdminDashboard() {
                 )}
                 {selectedBooking.flightNumber && (
                   <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                    <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Flight Number</span>
+                    <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Flight Number</span>
                     <span className="text-[#1d2327] font-bold">{selectedBooking.flightNumber}</span>
                   </div>
                 )}
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Total Fare</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Total Fare</span>
                   <span className="text-[#2271b1] font-extrabold text-base">£{Number(selectedBooking.price || 0).toFixed(2)}</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Vehicle</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Vehicle</span>
                   <span className="text-[#1d2327] font-bold">{selectedBooking.vehicle} Class</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Payment</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Payment</span>
                   <span className="text-[#1d2327]">{selectedBooking.paymentMethod}{selectedBooking.paymentMethodDetail ? ` · ${selectedBooking.paymentMethodDetail}` : ""} ({selectedBooking.paymentStatus || "Unpaid"})</span>
                 </div>
               </div>
             </div>
-            <div className="p-4 border-t border-[#f0f0f1] flex justify-end">
+            <div className="p-4 border-t border-[#f0f0f1] flex flex-wrap justify-end gap-2">
+              {selectedBooking.passengerEmail && (
+                <a href={`mailto:${selectedBooking.passengerEmail}?subject=${encodeURIComponent(`Your booking ${selectedBooking.id}`)}`}
+                  className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded text-sm font-semibold transition">
+                  Email customer
+                </a>
+              )}
               <button onClick={() => setSelectedBooking(null)}
-                className="bg-[#f0f0f1] hover:bg-[#dcdcde] text-[#50575e] px-4 py-2 rounded text-sm font-semibold transition">
+                className="bg-[#f0f0f1] hover:bg-[#dcdcde] text-[#50575e] px-4 py-2 rounded text-sm font-semibold transition cursor-pointer">
                 Close
               </button>
             </div>
@@ -8657,53 +8948,59 @@ export default function AdminDashboard() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 sm:p-4 z-50 animate-fadeIn">
           <div className="bg-white shadow-xl rounded-sm w-full max-w-lg border border-[#c3c4c7] max-h-[90vh] overflow-y-auto">
             <div className="bg-[#1d2327] p-4 text-white flex justify-between items-center">
-              <h3 className="font-bold text-sm">Contact Inquiry Details</h3>
+              <h3 className="font-bold text-base">Message from {selectedInquiry.name || "a customer"}</h3>
               <button onClick={() => setSelectedInquiry(null)} className="text-[#a7aaad] hover:text-white transition">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 sm:p-6 space-y-4 text-xs">
+            <div className="p-4 sm:p-6 space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Sender Name</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Sender Name</span>
                   <span className="text-[#1d2327] font-bold">{selectedInquiry.name}</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Phone Number</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Phone Number</span>
                   <span className="text-[#1d2327] font-bold">{selectedInquiry.phone || "N/A"}</span>
                 </div>
-                <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1] col-span-2">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Email Address</span>
+                <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1] col-span-1 sm:col-span-2">
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Email Address</span>
                   <span className="text-[#1d2327]">{selectedInquiry.email}</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Type / Subject</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Type / Subject</span>
                   <span className="text-[#2271b1] font-semibold">{selectedInquiry.type || "General Inquiry"}</span>
                 </div>
                 <div className="bg-[#f9f9f9] p-3 rounded border border-[#f0f0f1]">
-                  <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Received At</span>
+                  <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Received At</span>
                   <span className="text-[#1d2327]">{selectedInquiry.createdAt ? new Date(selectedInquiry.createdAt).toLocaleString() : "N/A"}</span>
                 </div>
               </div>
               <div className="bg-[#f9f9f9] p-4 rounded border border-[#f0f0f1]">
-                <span className="text-[#646970] text-[10px] uppercase font-semibold block mb-1">Message</span>
+                <span className="text-[#646970] text-xs uppercase font-semibold block mb-1">Message</span>
                 <p className="text-[#1d2327] whitespace-pre-wrap text-sm leading-relaxed">{selectedInquiry.message}</p>
               </div>
             </div>
-            <div className="p-4 border-t border-[#f0f0f1] flex justify-end gap-2">
+            <div className="p-4 border-t border-[#f0f0f1] flex flex-wrap justify-end gap-2">
               <button
                 onClick={async () => {
+                  // deleteInquiry asks for confirmation and closes this window itself once deleted
                   await deleteInquiry(selectedInquiry.id);
-                  setSelectedInquiry(null);
                 }}
-                className="bg-[#d63638] hover:bg-[#b32d2e] text-white px-4 py-2 rounded text-sm font-semibold transition"
+                className="border border-[#d63638] text-[#d63638] hover:bg-[#d63638] hover:text-white px-4 py-2 rounded text-sm font-semibold transition cursor-pointer sm:mr-auto"
               >
-                Delete Inquiry
+                Delete message
               </button>
               <button onClick={() => setSelectedInquiry(null)}
-                className="bg-[#f0f0f1] hover:bg-[#dcdcde] text-[#50575e] px-4 py-2 rounded text-sm font-semibold transition">
+                className="bg-[#f0f0f1] hover:bg-[#dcdcde] text-[#50575e] px-4 py-2 rounded text-sm font-semibold transition cursor-pointer">
                 Close
               </button>
+              {selectedInquiry.email && (
+                <a href={`mailto:${selectedInquiry.email}?subject=${encodeURIComponent(`Re: ${selectedInquiry.type || "Your enquiry"}`)}`}
+                  className="bg-[#2271b1] hover:bg-[#135e96] text-white px-4 py-2 rounded text-sm font-semibold transition">
+                  Reply by email
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -8802,9 +9099,9 @@ export default function AdminDashboard() {
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(window.location.origin + selectedMedia);
-                        alert("URL copied!");
+                        showToast("Image link copied. Paste it wherever you need it.");
                       }}
-                      className="col-span-2 border border-[#2271b1] text-[#2271b1] hover:bg-slate-50 bg-white py-1 rounded-sm text-xs font-semibold text-center transition"
+                      className="col-span-2 border border-[#2271b1] text-[#2271b1] hover:bg-slate-50 bg-white py-2 rounded-sm text-sm font-semibold text-center transition"
                     >
                       Copy URL to clipboard
                     </button>
@@ -8994,9 +9291,9 @@ export default function AdminDashboard() {
                           type="button"
                           onClick={() => {
                             navigator.clipboard.writeText(window.location.origin + selectedEditorMediaUrl);
-                            alert("URL copied!");
+                            showToast("Image link copied.");
                           }}
-                          className="w-full border border-[#2271b1] text-[#2271b1] bg-white hover:bg-slate-50 py-1 mt-1 text-[10px] font-semibold rounded-sm text-center transition"
+                          className="w-full border border-[#2271b1] text-[#2271b1] bg-white hover:bg-slate-50 py-1.5 mt-1 text-xs font-semibold rounded-sm text-center transition"
                         >
                           Copy URL to clipboard
                         </button>
